@@ -2202,7 +2202,7 @@
         setTimeout(() => { importStatus.className = 'import-status'; }, 3000);
       }
 
-      function exportCustomerLocations() {
+                  function exportCustomerLocations() {
         const loc = locationInput.value.trim();
         if (!loc || !locationSet.has(loc)) {
           alert('Najprije odaberite lokaciju da bi se odredio kupac.');
@@ -2267,20 +2267,33 @@
         
         sortedLocations.forEach(lokacija => {
           const group = locationGroups.get(lokacija);
+          
+          // Dohvati kategoriju lokacije iz locationMap (kao string)
+          const locData = locationMap.get(lokacija) || {};
+          let katLokString = '';
+          if (locData.katLokacije) {
+            if (Array.isArray(locData.katLokacije) && locData.katLokacije.length > 0) {
+              katLokString = [...new Set(locData.katLokacije)].join(', ');
+            } else if (typeof locData.katLokacije === 'string') {
+              katLokString = locData.katLokacije;
+            }
+          }
+          
           group.artikli.sort((a, b) => (a.awtSifra || '').localeCompare(b.awtSifra || '', 'hr'));
           
           group.artikli.forEach(row => {
             exportData.push({
-              'Kupac': group.kupac || '',
-              'Lokacija': lokacija,
-              'Adresa': group.adresa || '',
-              'Grad': group.grad || '',
-              'Šifra': row.awtSifra || '',
-              'Artikl': row.artikl || '',
+              'LOKACIJA': lokacija,
+              'ADRESA': group.adresa || '',
+              'GRAD': group.grad || '',
+              'KATEGORIJA LOKACIJE': row.katLokacije || katLokString || '',
+              'AWT ŠIFRA': row.awtSifra || '',
+              'ARTIKL': row.artikl || '',
               'EAN': row.ean || '',
-              'Vrsta': row.vrsta || '',
-              'Podvrsta': row.podvrsta || '',
-              'Kategorija': row.katArt || ''
+              'VRSTA': row.vrsta || '',
+              'PODVRSTA': row.podvrsta || '',
+              'KATEGORIJA ARTIKLA': row.katArt || '',
+              'KUPAC': group.kupac || ''  // ✅ DODANO: naziv kupca na krajnjoj desnoj koloni
             });
           });
         });
@@ -2293,9 +2306,19 @@
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.json_to_sheet(exportData);
 
+        // Širine stupaca prilagođene novom rasporedu (11 stupaca)
         const colWidths = [
-          { wch: 20 }, { wch: 25 }, { wch: 30 }, { wch: 20 }, { wch: 15 }, 
-          { wch: 35 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 15 }
+          { wch: 25 }, // LOKACIJA
+          { wch: 30 }, // ADRESA
+          { wch: 20 }, // GRAD
+          { wch: 20 }, // KATEGORIJA LOKACIJE
+          { wch: 15 }, // AWT ŠIFRA
+          { wch: 35 }, // ARTIKL
+          { wch: 18 }, // EAN
+          { wch: 20 }, // VRSTA
+          { wch: 20 }, // PODVRSTA
+          { wch: 15 }, // KATEGORIJA ARTIKLA
+          { wch: 25 }  // KUPAC (novo)
         ];
         ws['!cols'] = colWidths;
 
@@ -2324,7 +2347,6 @@
         importStatus.className = 'import-status success';
         setTimeout(() => { importStatus.className = 'import-status'; }, 5000);
       }
-
       // --- NOVO: Export CIJELOG asortimana kupca (bez filtera), grupiran po artiklu ---
       function exportCustomerFullAssortment() {
         const loc = locationInput.value.trim();
