@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-  <title>ASORTIMAN 3.0</title>
+  <title>ASORTIMAN 3.1</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1f5b8e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Asortiman">
   <link rel="icon" href="icon.png" type="image/png">
   <link rel="apple-touch-icon" href="icon.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -31,9 +36,10 @@
     .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; gap: 4px; min-height: 36px; }
     h1 { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 4px; }
     h1 small { font-size: 0.5rem; font-weight: 400; color: var(--text-muted); background: var(--accent-bg); padding: 1px 8px; border-radius: 10px; }
-    .header-actions { display: flex; align-items: center; gap: 4px; }
-    .theme-toggle, .collapse-toggle, .admin-btn { background: var(--accent-bg); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .admin-btn { width: auto; border-radius: 16px; padding: 0 12px; font-size: 0.7rem; font-weight: 600; gap: 4px; }
+    .header-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .theme-toggle, .collapse-toggle, .admin-btn, .install-btn { background: var(--accent-bg); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .admin-btn, .install-btn { width: auto; border-radius: 16px; padding: 0 12px; font-size: 0.7rem; font-weight: 600; gap: 4px; }
+    .install-btn { background: #0d47a1; color: white; display: none; }
     .import-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; align-items: center; transition: all 0.3s ease; overflow: hidden; max-height: 200px; }
     .import-tools.collapsed { max-height: 36px; }
     .import-tools.collapsed .file-label span, .import-tools.collapsed .action-btn span, .import-tools.collapsed .clear-btn span { display: none; }
@@ -138,8 +144,9 @@
 
   <div class="app-container">
     <div class="header">
-      <h1> Asortiman <small>3.0</small></h1>
+      <h1> Asortiman <small>3.1</small></h1>
       <div class="header-actions">
+        <button class="install-btn" id="installBtn" title="Instaliraj aplikaciju">⬇️ Instaliraj</button>
         <button class="admin-btn" id="adminToggleBtn">⚙️ Admin</button>
         <button class="collapse-toggle" id="collapseToggle">📦</button>
         <button class="theme-toggle" id="themeToggle">🌙</button>
@@ -212,7 +219,7 @@
         <button class="export-btn" id="exportCustomerBtn">🏬 Kupac</button>
       </div>
     </div>
-    <div class="footer-note">💾 IndexedDB • 📶 offline • 🌐 GitHub Export (full DB) • 🔄 backup/restore JSON</div>
+    <div class="footer-note">💾 IndexedDB • 📶 offline (PWA) • 🌐 GitHub Export • 🔄 backup/restore JSON</div>
   </div>
 
   <div class="modal-overlay" id="adminModal">
@@ -387,6 +394,7 @@
       const adminKupacDelLoc = $('adminKupacDelLoc'), adminDelLocSearch = $('adminDelLocSearch');
       const adminDelLoc = $('adminDelLoc'), adminDelLocInfo = $('adminDelLocInfo');
       const deleteAdminLocationBtn = $('deleteAdminLocationBtn');
+      const installBtn = $('installBtn');
 
       function showLoading(text) { loadingText.textContent = text; loadingOverlay.classList.add('active'); document.body.style.pointerEvents = 'none'; return new Promise(r => setTimeout(r, 30)); }
       function hideLoading() { loadingOverlay.classList.remove('active'); document.body.style.pointerEvents = 'auto'; }
@@ -599,23 +607,11 @@
       // ===== EXPORT CIJELE BAZE ZA GITHUB (TOČAN REDOSLIJED) =====
       async function exportFullDatabaseForGithub() {
         if (!fullData.length) { alert('Nema podataka za export.'); return; }
-
         const estimatedMB = (fullData.length * 150 / 1024 / 1024).toFixed(1);
-        const proceed = confirm(
-          `🌐 EXPORT CIJELE BAZE ZA GITHUB\n\n` +
-          `Zapisa: ${fullData.length.toLocaleString('hr-HR')}\n` +
-          `Lokacija: ${locationSet.size}\n` +
-          `Kupaca: ${uniqueCustomersList.length}\n\n` +
-          `Procjena veličine: ~${estimatedMB} MB\n` +
-          `Generiranje može potrajati 10-30 sekundi.\n\n` +
-          `Nastaviti?`
-        );
+        const proceed = confirm(`🌐 EXPORT CIJELE BAZE ZA GITHUB\n\nZapisa: ${fullData.length.toLocaleString('hr-HR')}\nLokacija: ${locationSet.size}\nKupaca: ${uniqueCustomersList.length}\n\nProcjena veličine: ~${estimatedMB} MB\nGeneriranje može potrajati 10-30 sekundi.\n\nNastaviti?`);
         if (!proceed) return;
-
         try {
           await showLoading(`Generiram Excel (${fullData.length.toLocaleString('hr-HR')} zapisa)...`);
-
-          // Mapiramo polja TOČNO onim redoslijedom i nazivima kao u tvom originalnom Excelu
           const data = fullData.map(row => ({
             'LOKACIJA': row.lokacija || '',
             'ADRESA': row.adresa || '',
@@ -629,63 +625,22 @@
             'KAT.ART': row.katArt || '',
             'kupac': row.kupac || ''
           }));
-
           const wb = XLSX.utils.book_new();
           const ws = XLSX.utils.json_to_sheet(data);
-          ws['!cols'] = [
-            { wch: 25 },   // LOKACIJA
-            { wch: 30 },   // ADRESA
-            { wch: 20 },   // GRAD
-            { wch: 15 },   // KAT.
-            { wch: 15 },   // AWT ŠIFRA
-            { wch: 40 },   // ARTIKL
-            { wch: 18 },   // EAN
-            { wch: 20 },   // VRSTA
-            { wch: 20 },   // PODVRSTA
-            { wch: 15 },   // KAT.ART
-            { wch: 25 }    // kupac
-          ];
-          
+          ws['!cols'] = [{ wch: 25 }, { wch: 30 }, { wch: 20 }, { wch: 15 }, { wch: 15 }, { wch: 40 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 25 }];
           ws['!freeze'] = { xSplit: 0, ySplit: 1 };
           XLSX.utils.book_append_sheet(wb, ws, 'Asortiman');
-
           const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true });
           const blob = new Blob([wbout], { type: 'application/octet-stream' });
           const actualMB = (blob.size / 1024 / 1024).toFixed(1);
-
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'ASORTIMAN ZA IMPORT.xlsx';
-          a.click();
-
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = 'ASORTIMAN ZA IMPORT.xlsx'; a.click();
           setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-
           hideLoading();
           importStatus.textContent = `✅ Exportano ${fullData.length.toLocaleString('hr-HR')} zapisa (~${actualMB} MB)`;
           importStatus.className = 'import-status success';
-
-          setTimeout(() => {
-            alert(
-              `✅ DATOTEKA SPREMNA!\n\n` +
-              `Datoteka: ASORTIMAN ZA IMPORT.xlsx\n` +
-              `Zapisa: ${fullData.length.toLocaleString('hr-HR')}\n` +
-              `Veličina: ~${actualMB} MB\n\n` +
-              `KAKO UPLOADATI NA GITHUB:\n\n` +
-              `1. Idi na github.com/zoranbjelajac1-debug/PODACI_IMPORT\n` +
-              `2. Klikni "Add file" → "Upload files"\n` +
-              `3. Povuci novu datoteku preko postojeće (GitHub će je zamijeniti)\n` +
-              `4. Klikni "Commit changes"\n\n` +
-              `Nakon toga gumb "Preuzmi" vuče tvoje najnovije podatke.`
-            );
-          }, 300);
-
-        } catch (err) {
-          hideLoading();
-          console.error(err);
-          alert('❌ Greška pri exportu: ' + (err.message || err));
-          importStatus.textContent = '❌ Greška pri exportu';
-          importStatus.className = 'import-status error';
-        }
+          setTimeout(() => { alert(`✅ DATOTEKA SPREMNA!\n\nDatoteka: ASORTIMAN ZA IMPORT.xlsx\nZapisa: ${fullData.length.toLocaleString('hr-HR')}\nVeličina: ~${actualMB} MB\n\nKAKO UPLOADATI NA GITHUB:\n\n1. Idi na github.com/zoranbjelajac1-debug/PODACI_IMPORT\n2. Klikni "Add file" → "Upload files"\n3. Povuci novu datoteku preko postojeće\n4. Klikni "Commit changes"\n\nNakon toga "Preuzmi" gumb vuče najnovije podatke.`); }, 300);
+        } catch (err) { hideLoading(); console.error(err); alert('❌ Greška pri exportu: ' + (err.message || err)); importStatus.textContent = '❌ Greška pri exportu'; importStatus.className = 'import-status error'; }
       }
 
       function exportCustomerLocations() {
@@ -1057,6 +1012,97 @@
         if (!ok) { if (confirm('Backup prije brisanja?\n\nOK = backup, Cancel = odustani')) { try { const data = await loadAllData(); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `asortiman_BACKUP_${new Date().toISOString().slice(0,10)}.json`; a.click(); alert('✓ Backup skinut.'); } catch (err) { alert('Greška: ' + err.message); } } return; }
         try { await showLoading("Brišem..."); await clearAllDataDB(); fullData = []; buildIndexes(); localStorage.removeItem('asortimanSelectedLocation'); locationInput.value = ''; searchInput.value = ''; hideSuggestions(); populateFiltersForLocation(''); localStorage.removeItem('asortimanImportDate'); importDate = null; updateDataInfo(); updateSaveStatus(false); fileStatus.textContent = '-'; importStatus.textContent = '🗑️ Obrisano'; hideLoading(); render(); } catch (err) { hideLoading(); alert('Greška: ' + err.message); }
       });
+
+      // ================================================================
+      // === PWA: SERVICE WORKER + INSTALL PROMPT =======================
+      // ================================================================
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.style.display = 'inline-flex';
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installBtn) installBtn.style.display = 'none';
+        console.log('[Asortiman] Aplikacija instalirana!');
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) {
+            alert('Aplikacija je već instalirana ili preglednik ne nudi instalaciju.\n\nRučno:\n• Chrome: ⋮ → "Install page as app" (ili ikona monitora u adresnoj traci)\n• Edge: ⋮ → Apps → "Install this site as an app"');
+            return;
+          }
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.style.display = 'none';
+          if (outcome === 'accepted') {
+            console.log('[Asortiman] Korisnik prihvatio instalaciju');
+          }
+        });
+      }
+
+      // Registracija Service Workera (radi samo na http:// ili https://)
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', () => {
+          const swCode = `
+            const CACHE = 'asortiman-v1';
+            const CORE = ['./', './index.html', './manifest.json'];
+            self.addEventListener('install', e => {
+              e.waitUntil(
+                caches.open(CACHE).then(c =>
+                  c.addAll(CORE).catch(() => {})
+                ).then(() => self.skipWaiting())
+              );
+            });
+            self.addEventListener('activate', e => {
+              e.waitUntil(
+                caches.keys().then(keys =>
+                  Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+                ).then(() => self.clients.claim())
+              );
+            });
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              const url = new URL(e.request.url);
+              if (url.origin !== self.location.origin) {
+                // Cross-origin (CDN): cache-first
+                e.respondWith(
+                  caches.match(e.request).then(cached => cached || fetch(e.request).then(r => {
+                    if (r && r.status === 200) {
+                      const clone = r.clone();
+                      caches.open(CACHE).then(c => c.put(e.request, clone)).catch(()=>{});
+                    }
+                    return r;
+                  }).catch(() => cached))
+                );
+                return;
+              }
+              // Same-origin: network-first, fallback cache
+              e.respondWith(
+                fetch(e.request).then(r => {
+                  if (r && r.status === 200) {
+                    const clone = r.clone();
+                    caches.open(CACHE).then(c => c.put(e.request, clone)).catch(()=>{});
+                  }
+                  return r;
+                }).catch(() => caches.match(e.request).then(c => c || caches.match('./index.html')))
+              );
+            });
+          `;
+          try {
+            const blob = new Blob([swCode], { type: 'text/javascript' });
+            const url = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(url, { scope: './' })
+              .then(reg => console.log('[Asortiman] Service Worker registriran:', reg.scope))
+              .catch(err => console.warn('[Asortiman] SW registracija nije uspjela:', err));
+          } catch (e) { console.warn('[Asortiman] SW setup greška:', e); }
+        });
+      } else if (location.protocol === 'file:') {
+        console.log('[Asortiman] Otvoreno kao file:// — Service Worker i instalacija nisu dostupni. Za PWA koristi http(s):// (npr. GitHub Pages).');
+      }
+
       loadFromDB().then(() => { if (importDate) updateDataInfo(); });
     })();
   </script>
