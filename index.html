@@ -3,1420 +3,153 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-  <title>ASORTIMAN 2.2</title>
-  <link rel="manifest" href="manifest.json">
+  <title>ASORTIMAN 3.0</title>
   <link rel="icon" href="icon.png" type="image/png">
   <link rel="apple-touch-icon" href="icon.png">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
-  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
-    /* --- KOMPAKTNI STILOVI ZA MOBITELE --- */
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; }
     :root {
-      --bg-primary: #f4f6fa;
-      --bg-card: #ffffff;
-      --bg-card-hover: #f8faff;
-      --text-primary: #0b2b4a;
-      --text-secondary: #1f3852;
-      --text-muted: #5b7c9a;
-      --border-color: #e2ebf5;
-      --accent: #1f5b8e;
-      --accent-light: #2d7bb6;
-      --accent-bg: #eef3f9;
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      --radius: 10px;
-      --transition: 0.2s ease;
+      --bg-primary: #f4f6fa; --bg-card: #ffffff; --bg-card-hover: #f8faff;
+      --text-primary: #0b2b4a; --text-secondary: #1f3852; --text-muted: #5b7c9a;
+      --border-color: #e2ebf5; --accent: #1f5b8e; --accent-light: #2d7bb6; --accent-bg: #eef3f9;
+      --shadow: 0 2px 8px rgba(0,0,0,0.06); --radius: 10px; --transition: 0.2s ease;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-
     [data-theme="dark"] {
-      --bg-primary: #1a1a2e;
-      --bg-card: #16213e;
-      --bg-card-hover: #1a2744;
-      --text-primary: #e8e8e8;
-      --text-secondary: #c8d0dc;
-      --text-muted: #8a9bb0;
-      --border-color: #2a3a5c;
-      --accent: #3d8bcb;
-      --accent-light: #5a9fd6;
-      --accent-bg: #1e2d4a;
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-
-    body {
-      background: var(--bg-primary);
-      padding: 4px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: background var(--transition);
-      padding-bottom: calc(8px + var(--safe-bottom));
-    }
-
-    .app-container {
-      max-width: 680px;
-      width: 100%;
-      background: var(--bg-card);
-      border-radius: 16px;
-      box-shadow: var(--shadow);
-      padding: 8px 8px 12px;
-      transition: background var(--transition);
-    }
-
-    /* --- HEADER --- */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-      gap: 4px;
-      min-height: 36px;
-    }
-
-    h1 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    h1 small {
-      font-size: 0.5rem;
-      font-weight: 400;
-      color: var(--text-muted);
-      background: var(--accent-bg);
-      padding: 1px 8px;
-      border-radius: 10px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .theme-toggle,
-    .collapse-toggle {
-      background: var(--accent-bg);
-      border: none;
-      border-radius: 50%;
-      width: 32px;
-      height: 32px;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: var(--transition);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .theme-toggle:active,
-    .collapse-toggle:active {
-      transform: scale(0.9);
-    }
-
-    /* --- IMPORT TOOLS - SAŽETI --- */
-    .import-tools {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 4px;
-      align-items: center;
-      transition: all 0.3s ease;
-      overflow: hidden;
-      max-height: 200px;
-    }
-
-    .import-tools.collapsed {
-      max-height: 36px;
-    }
-
-    .import-tools .file-label,
-    .import-tools .action-btn,
-    .import-tools .clear-btn {
-      min-height: 30px;
-      min-width: 30px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 10px;
-      border-radius: 16px;
-      font-size: 0.65rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: var(--transition);
-      border: none;
-      gap: 3px;
-      white-space: nowrap;
-    }
-
-    .import-tools.collapsed .file-label span,
-    .import-tools.collapsed .action-btn span,
-    .import-tools.collapsed .clear-btn span {
-      display: none;
-    }
-
-    .import-tools.collapsed .file-label,
-    .import-tools.collapsed .action-btn,
-    .import-tools.collapsed .clear-btn {
-      padding: 4px 8px;
-      font-size: 0.8rem;
-      min-width: 30px;
-    }
-
-    .import-tools .file-label {
-      background: var(--accent);
-      color: white;
-    }
-
-    .import-tools .action-btn {
-      background: var(--accent-bg);
-      color: var(--accent);
-    }
-
-    .import-tools .clear-btn {
-      background: #fee8e8;
-      color: #b13a3a;
-    }
-
-    .import-tools .file-label:active,
-    .import-tools .action-btn:active,
-    .import-tools .clear-btn:active {
-      transform: scale(0.95);
-    }
-
-    .import-tools input[type="file"] {
-      display: none;
-    }
-
-    .import-tools .file-status {
-      font-size: 0.55rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 80px;
-    }
-
-    .import-tools.collapsed .file-status {
-      display: none;
-    }
-
-    .import-status {
-      font-size: 0.6rem;
-      color: var(--text-muted);
-      width: 100%;
-      margin-top: 2px;
-      min-height: 1.2em;
-      font-weight: 500;
-    }
-
-    .import-tools.collapsed .import-status {
-      display: none;
-    }
-
-    .import-status.loading {
-      color: var(--accent-light);
-      animation: pulse 1s infinite;
-    }
-
-    .import-status.success {
-      color: #4caf50;
-    }
-
-    .import-status.error {
-      color: #d32f2f;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-
-    /* --- STATUS BAR --- */
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.6rem;
-      color: var(--text-muted);
-      padding: 2px 0;
-      flex-wrap: wrap;
-      gap: 2px;
-      min-height: 24px;
-    }
-
-    .status-bar .saved-indicator {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .status-bar .saved-indicator .dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #4caf50;
-      transition: background 0.3s;
-    }
-
-    .status-bar .saved-indicator .dot.gray {
-      background: #b0b0b0;
-    }
-
-    /* --- LOCATION SECTION --- */
-    .location-section {
-      background: var(--accent-bg);
-      border-radius: var(--radius);
-      padding: 8px 10px;
-      margin: 4px 0;
-      transition: background var(--transition);
-    }
-
-    .loc-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .loc-selector {
-      flex: 2 1 150px;
-      min-width: 100px;
-      position: relative;
-    }
-
-    .loc-selector input {
-      width: 100%;
-      padding: 6px 12px;
-      border-radius: 20px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      font-size: 0.8rem;
-      color: var(--text-primary);
-      font-weight: 500;
-      outline: none;
-      transition: var(--transition);
-      min-height: 32px;
-    }
-
-    .loc-selector input:focus {
-      border-color: var(--accent-light);
-      box-shadow: 0 0 0 3px rgba(45, 123, 182, 0.12);
-    }
-
-    .loc-selector input::placeholder {
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
-    .kat-lok-display {
-      flex: 1 0 auto;
-      background: var(--bg-card);
-      border-radius: 20px;
-      padding: 4px 12px;
-      border: 1px solid var(--border-color);
-      font-size: 0.65rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      min-width: 60px;
-      text-align: center;
-      min-height: 32px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .kat-lok-display .label {
-      color: var(--text-muted);
-      font-size: 0.5rem;
-    }
-
-    .kat-lok-display .value {
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    /* --- SUGGESTIONS --- */
-    .loc-suggestions {
-      position: absolute;
-      top: calc(100% + 2px);
-      left: 0;
-      right: 0;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      max-height: 180px;
-      overflow-y: auto;
-      display: none;
-      z-index: 100;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-    }
-
-    .loc-suggestions.show {
-      display: block;
-    }
-
-    .loc-suggestions .suggestion-item {
-      padding: 8px 12px;
-      cursor: pointer;
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-color);
-      transition: var(--transition);
-      min-height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .loc-suggestions .suggestion-item:last-child {
-      border-bottom: none;
-    }
-
-    .loc-suggestions .suggestion-item:hover,
-    .loc-suggestions .suggestion-item.active {
-      background: var(--accent-bg);
-      color: var(--accent);
-    }
-
-    .loc-suggestions .suggestion-item .suggestion-grad {
-      font-size: 0.6rem;
-      color: var(--text-muted);
-    }
-
-    /* --- ADDRESS BOX --- */
-    .address-box {
-      background: var(--bg-card);
-      border-radius: 8px;
-      padding: 6px 12px;
-      margin-top: 4px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 3px 14px;
-      border-left: 3px solid var(--accent-light);
-      font-size: 0.7rem;
-      color: var(--text-secondary);
-      transition: background var(--transition);
-    }
-
-    .address-box .label {
-      color: var(--text-muted);
-      margin-right: 2px;
-      font-size: 0.55rem;
-      font-weight: 500;
-    }
-
-    .address-box .kupac-box {
-      width: 100%;
-      font-weight: 600;
-      color: var(--text-primary);
-      font-size: 0.8rem;
-    }
-
-    .address-box .kupac-box .label {
-      font-weight: 400;
-    }
-
-    /* --- LOCATION STATS --- */
-    .location-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 10px;
-      margin-top: 4px;
-      font-size: 0.6rem;
-      color: var(--text-muted);
-    }
-
-    .location-stats .stat-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg-card);
-      padding: 2px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-    }
-
-    .location-stats .stat-item .num {
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    /* --- FILTER BAR --- */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 6px;
-      background: var(--bg-card);
-      padding: 4px 8px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border-color);
-      transition: background var(--transition);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      backdrop-filter: blur(8px);
-      background: rgba(255, 255, 255, 0.92);
-    }
-
-    [data-theme="dark"] .filter-bar {
-      background: rgba(22, 33, 62, 0.92);
-    }
-
-    .filter-group {
-      flex: 1 0 60px;
-      min-width: 50px;
-    }
-
-    .filter-group label {
-      display: block;
-      font-size: 0.45rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      margin-bottom: 1px;
-    }
-
-    .filter-group select {
-      width: 100%;
-      padding: 4px 8px;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-primary);
-      font-size: 0.65rem;
-      color: var(--text-primary);
-      transition: var(--transition);
-      min-height: 28px;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%235b7c9a' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 6px center;
-      padding-right: 22px;
-    }
-
-    .filter-group select:focus {
-      border-color: var(--accent-light);
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(45, 123, 182, 0.12);
-    }
-
-    /* --- SEARCH VIEW ROW --- */
-    .search-view-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin: 4px 0;
-      background: var(--bg-card);
-      padding: 4px 8px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border-color);
-      transition: background var(--transition);
-    }
-
-    .search-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 2 1 140px;
-      min-width: 100px;
-    }
-
-    .search-wrapper .search-label {
-      font-size: 0.45rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-    }
-
-    .search-wrapper input {
-      flex: 1;
-      padding: 4px 10px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-primary);
-      font-size: 0.7rem;
-      color: var(--text-primary);
-      outline: none;
-      transition: var(--transition);
-      min-height: 28px;
-      min-width: 50px;
-    }
-
-    .search-wrapper input:focus {
-      border-color: var(--accent-light);
-      box-shadow: 0 0 0 2px rgba(45, 123, 182, 0.12);
-    }
-
-    .search-wrapper input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .location-count-badge {
-      background: var(--accent);
-      color: white;
-      font-size: 0.55rem;
-      font-weight: 600;
-      padding: 2px 10px;
-      border-radius: 16px;
-      white-space: nowrap;
-      display: inline-block;
-      min-width: 40px;
-      text-align: center;
-      flex-shrink: 0;
-      min-height: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .reset-filters {
-      background: var(--accent-bg);
-      border: none;
-      border-radius: 16px;
-      padding: 4px 12px;
-      font-size: 0.55rem;
-      font-weight: 500;
-      color: var(--accent);
-      cursor: pointer;
-      height: 28px;
-      white-space: nowrap;
-      transition: var(--transition);
-      flex-shrink: 0;
-      min-height: 28px;
-      min-width: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .reset-filters:active {
-      transform: scale(0.95);
-    }
-
-    .view-toggle {
-      display: flex;
-      gap: 3px;
-      flex: 0 0 auto;
-    }
-
-    .view-toggle button {
-      background: var(--accent-bg);
-      border: none;
-      border-radius: 14px;
-      padding: 4px 12px;
-      font-size: 0.6rem;
-      color: var(--accent);
-      cursor: pointer;
-      transition: var(--transition);
-      height: 28px;
-      white-space: nowrap;
-      min-height: 28px;
-      min-width: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-    }
-
-    .view-toggle button:active {
-      transform: scale(0.95);
-    }
-
-    .view-toggle button.active {
-      background: var(--accent);
-      color: white;
-    }
-
-    /* --- CARDS WRAPPER --- */
-    .cards-wrapper {
-      border-radius: var(--radius);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      max-height: 55vh;
-      overflow-y: auto;
-      padding: 4px;
-      transition: background var(--transition);
-      -webkit-overflow-scrolling: touch;
-    }
-
-    /* --- ITEM CARD --- */
-    .item-card {
-      background: var(--bg-card-hover);
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 4px;
-      border-left: 3px solid var(--accent-light);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 2px 10px;
-      font-size: 0.85rem;
-      transition: all var(--transition);
-      position: relative;
-      cursor: pointer;
-    }
-
-    .item-card:last-child {
-      margin-bottom: 0;
-    }
-
-    .item-card:active {
-      transform: scale(0.99);
-    }
-
-    .item-card .card-label {
-      font-size: 0.5rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      align-self: center;
-      background: var(--accent-bg);
-      padding: 1px 8px;
-      border-radius: 8px;
-      display: inline-block;
-      min-width: 36px;
-      text-align: center;
-    }
-
-    .item-card .card-value {
-      color: var(--text-secondary);
-      word-break: break-word;
-      align-self: center;
-      font-size: 0.85rem;
-      line-height: 1.3;
-    }
-
-    .item-card .card-value.sifra {
-      font-weight: 600;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 0.95rem;
-    }
-
-    .item-card .card-value.sifra .kat-art-badge {
-      background: var(--accent-light);
-      color: white;
-      font-size: 0.5rem;
-      font-weight: 500;
-      padding: 1px 10px;
-      border-radius: 12px;
-      line-height: 1.6;
-    }
-
-    .item-card .card-tags {
-      display: flex;
-      gap: 3px;
-      flex-wrap: wrap;
-      margin-top: 1px;
-    }
-
-    .item-card .badge-vrsta {
-      background: #dfe9f5;
-      padding: 2px 12px;
-      border-radius: 14px;
-      font-size: 0.6rem;
-      font-weight: 500;
-      color: #1a4b74;
-    }
-
-    .item-card .badge-podvrsta {
-      background: #eef3fa;
-      padding: 2px 12px;
-      border-radius: 14px;
-      font-size: 0.6rem;
-      color: #2d5580;
-    }
-
-    [data-theme="dark"] .badge-vrsta {
-      background: #1a2d4a;
-      color: #8ab4e8;
-    }
-
-    [data-theme="dark"] .badge-podvrsta {
-      background: #1a2744;
-      color: #8aa8c8;
-    }
-
-    /* --- TABLICA --- */
-    .table-wrapper {
-      border-radius: var(--radius);
-      overflow-x: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      max-height: 55vh;
-      overflow-y: auto;
-      transition: background var(--transition);
-      -webkit-overflow-scrolling: touch;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.7rem;
-      min-width: 280px;
-      table-layout: fixed;
-    }
-
-    th {
-      background: var(--accent-bg);
-      color: var(--text-primary);
-      font-weight: 600;
-      padding: 6px 8px;
-      text-align: left;
-      border-bottom: 2px solid var(--border-color);
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      font-size: 0.6rem;
-      word-wrap: break-word;
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      font-size: 0.65rem;
-      word-wrap: break-word;
-      word-break: break-word;
-      hyphens: auto;
-      line-height: 1.4;
-      vertical-align: middle;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr:hover td {
-      background: var(--accent-bg);
-    }
-
-    /* Dvoklik na redak tablice */
-    .table-row-clickable {
-      cursor: pointer;
-      transition: background var(--transition);
-    }
-
-    .table-row-clickable:hover td {
-      background: var(--accent-bg);
-    }
-
-    .table-row-clickable:active {
-      transform: scale(0.99);
-    }
-
-    th:nth-child(1),
-    td:nth-child(1) {
-      width: 14%;
-      min-width: 45px;
-    }
-
-    th:nth-child(2),
-    td:nth-child(2) {
-      width: 28%;
-      min-width: 65px;
-    }
-
-    th:nth-child(3),
-    td:nth-child(3) {
-      width: 18%;
-      min-width: 55px;
-    }
-
-    th:nth-child(4),
-    td:nth-child(4) {
-      width: 20%;
-      min-width: 50px;
-    }
-
-    th:nth-child(5),
-    td:nth-child(5) {
-      width: 20%;
-      min-width: 50px;
-    }
-
-    .table-badge-vrsta {
-      background: #dfe9f5;
-      padding: 2px 10px;
-      border-radius: 12px;
-      font-size: 0.55rem;
-      font-weight: 500;
-      color: #1a4b74;
-      display: inline-block;
-      word-break: break-word;
-      max-width: 100%;
-    }
-
-    .table-badge-podvrsta {
-      background: #eef3fa;
-      padding: 2px 10px;
-      border-radius: 12px;
-      font-size: 0.55rem;
-      color: #2d5580;
-      display: inline-block;
-      word-break: break-word;
-      max-width: 100%;
-    }
-
-    [data-theme="dark"] .table-badge-vrsta {
-      background: #1a2d4a;
-      color: #8ab4e8;
-    }
-
-    [data-theme="dark"] .table-badge-podvrsta {
-      background: #1a2744;
-      color: #8aa8c8;
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 24px 12px;
-      font-style: italic;
-      font-size: 0.8rem;
-    }
-
-    /* --- ITEM COUNT --- */
-    .item-count {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 2px 0;
-    }
-
-    .item-count .export-group {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .item-count .export-group .export-btn {
-      background: var(--accent-bg);
-      border: none;
-      border-radius: 16px;
-      padding: 4px 12px;
-      font-size: 0.6rem;
-      color: var(--accent);
-      cursor: pointer;
-      transition: var(--transition);
-      height: 28px;
-      white-space: nowrap;
-      min-height: 28px;
-      min-width: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-weight: 500;
-    }
-
-    .item-count .export-group .export-btn.primary {
-      background: var(--accent);
-      color: white;
-    }
-
-    .item-count .export-group .export-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* --- FOOTER --- */
-    .footer-note {
-      margin-top: 8px;
-      font-size: 0.5rem;
-      color: var(--text-muted);
-      text-align: center;
-      border-top: 1px solid var(--border-color);
-      padding-top: 8px;
-    }
-
-    /* --- SCROLLBAR --- */
-    .cards-wrapper::-webkit-scrollbar,
-    .table-wrapper::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-    }
-
-    .cards-wrapper::-webkit-scrollbar-track,
-    .table-wrapper::-webkit-scrollbar-track {
-      background: var(--bg-primary);
-      border-radius: 2px;
-    }
-
-    .cards-wrapper::-webkit-scrollbar-thumb,
-    .table-wrapper::-webkit-scrollbar-thumb {
-      background: var(--accent-light);
-      border-radius: 2px;
-    }
-
-    /* --- RESPONSIVE --- */
-    @media (min-width: 480px) {
-      .item-card {
-        grid-template-columns: auto 1fr auto 1fr;
-        font-size: 0.9rem;
-      }
-      
-      .item-card .card-label:nth-child(3),
-      .item-card .card-value:nth-child(4) {
-        grid-column: auto;
-      }
-      
-      .item-card .card-label:nth-child(5),
-      .item-card .card-value:nth-child(6) {
-        grid-column: auto;
-      }
-    }
-
+      --bg-primary: #1a1a2e; --bg-card: #16213e; --bg-card-hover: #1a2744;
+      --text-primary: #e8e8e8; --text-secondary: #c8d0dc; --text-muted: #8a9bb0;
+      --border-color: #2a3a5c; --accent: #3d8bcb; --accent-light: #5a9fd6; --accent-bg: #1e2d4a;
+      --shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    body { background: var(--bg-primary); padding: 4px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-bottom: calc(8px + var(--safe-bottom)); }
+    .app-container { max-width: 680px; width: 100%; background: var(--bg-card); border-radius: 16px; box-shadow: var(--shadow); padding: 8px 8px 12px; position: relative; }
+    .loading-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; color: white; backdrop-filter: blur(4px); }
+    .loading-overlay.active { display: flex; }
+    .spinner { border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid white; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; gap: 4px; min-height: 36px; }
+    h1 { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 4px; }
+    h1 small { font-size: 0.5rem; font-weight: 400; color: var(--text-muted); background: var(--accent-bg); padding: 1px 8px; border-radius: 10px; }
+    .header-actions { display: flex; align-items: center; gap: 4px; }
+    .theme-toggle, .collapse-toggle, .admin-btn { background: var(--accent-bg); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .admin-btn { width: auto; border-radius: 16px; padding: 0 12px; font-size: 0.7rem; font-weight: 600; gap: 4px; }
+    .import-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; align-items: center; transition: all 0.3s ease; overflow: hidden; max-height: 200px; }
+    .import-tools.collapsed { max-height: 36px; }
+    .import-tools.collapsed .file-label span, .import-tools.collapsed .action-btn span, .import-tools.collapsed .clear-btn span { display: none; }
+    .import-tools .file-label, .import-tools .action-btn, .import-tools .clear-btn { min-height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 16px; font-size: 0.65rem; font-weight: 500; cursor: pointer; border: none; gap: 3px; white-space: nowrap; }
+    .import-tools.collapsed .file-label, .import-tools.collapsed .action-btn, .import-tools.collapsed .clear-btn { padding: 4px 8px; font-size: 0.8rem; }
+    .import-tools .file-label { background: var(--accent); color: white; }
+    .import-tools .action-btn { background: var(--accent-bg); color: var(--accent); }
+    .import-tools .clear-btn { background: #fee8e8; color: #b13a3a; }
+    .import-tools input[type="file"] { display: none; }
+    .import-tools .file-status { font-size: 0.55rem; color: var(--text-muted); max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .import-tools.collapsed .file-status { display: none; }
+    .import-status { font-size: 0.6rem; color: var(--text-muted); width: 100%; margin-top: 2px; min-height: 1.2em; font-weight: 500; }
+    .import-tools.collapsed .import-status { display: none; }
+    .import-status.success { color: #4caf50; }
+    .import-status.error { color: #d32f2f; }
+    .status-bar { display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; color: var(--text-muted); padding: 2px 0; flex-wrap: wrap; gap: 2px; min-height: 24px; }
+    .status-bar .saved-indicator { display: flex; align-items: center; gap: 4px; }
+    .status-bar .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #4caf50; }
+    .status-bar .dot.gray { background: #b0b0b0; }
+    .location-section { background: var(--accent-bg); border-radius: var(--radius); padding: 8px 10px; margin: 4px 0; }
+    .loc-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .loc-selector { flex: 2 1 150px; min-width: 100px; position: relative; display: flex; gap: 4px; }
+    .loc-selector input { width: 100%; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--bg-card); font-size: 0.8rem; color: var(--text-primary); font-weight: 500; outline: none; min-height: 32px; }
+    .quick-add-btn { background: var(--accent); color: white; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 1.2rem; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+    .kat-lok-display { flex: 1 0 auto; background: var(--bg-card); border-radius: 20px; padding: 4px 12px; border: 1px solid var(--border-color); font-size: 0.65rem; color: var(--text-secondary); white-space: nowrap; min-width: 60px; text-align: center; min-height: 32px; display: flex; align-items: center; gap: 4px; }
+    .kat-lok-display .label { color: var(--text-muted); font-size: 0.5rem; }
+    .kat-lok-display .value { font-weight: 600; color: var(--text-primary); }
+    .loc-suggestions { position: absolute; top: calc(100% + 2px); left: 0; right: 0; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; max-height: 180px; overflow-y: auto; display: none; z-index: 100; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    .loc-suggestions.show { display: block; }
+    .loc-suggestions .suggestion-item { padding: 8px 12px; cursor: pointer; font-size: 0.75rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); min-height: 32px; display: flex; align-items: center; justify-content: space-between; }
+    .loc-suggestions .suggestion-item:hover, .loc-suggestions .suggestion-item.active { background: var(--accent-bg); color: var(--accent); }
+    .loc-suggestions .suggestion-grad { font-size: 0.6rem; color: var(--text-muted); }
+    .address-box { background: var(--bg-card); border-radius: 8px; padding: 6px 12px; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 3px 14px; border-left: 3px solid var(--accent-light); font-size: 0.7rem; color: var(--text-secondary); }
+    .address-box .label { color: var(--text-muted); margin-right: 2px; font-size: 0.55rem; font-weight: 500; }
+    .address-box .kupac-box { width: 100%; font-weight: 600; color: var(--text-primary); font-size: 0.8rem; }
+    .address-box .kupac-box .label { font-weight: 400; }
+    .location-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 0.6rem; color: var(--text-muted); }
+    .location-stats .stat-item { display: flex; align-items: center; gap: 4px; background: var(--bg-card); padding: 2px 10px; border-radius: 12px; border: 1px solid var(--border-color); }
+    .location-stats .stat-item .num { font-weight: 600; color: var(--text-primary); }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 4px 6px; background: rgba(255,255,255,0.92); padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--border-color); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); }
+    [data-theme="dark"] .filter-bar { background: rgba(22,33,62,0.92); }
+    .filter-group { flex: 1 0 60px; min-width: 50px; }
+    .filter-group label { display: block; font-size: 0.45rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 1px; }
+    .filter-group select { width: 100%; padding: 4px 8px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-primary); font-size: 0.65rem; color: var(--text-primary); min-height: 28px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%235b7c9a' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; padding-right: 22px; }
+    .search-view-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; background: var(--bg-card); padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--border-color); }
+    .search-wrapper { display: flex; align-items: center; gap: 6px; flex: 2 1 140px; min-width: 100px; }
+    .search-wrapper .search-label { font-size: 0.45rem; font-weight: 700; color: var(--accent); text-transform: uppercase; white-space: nowrap; }
+    .search-wrapper input { flex: 1; padding: 4px 10px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-primary); font-size: 0.7rem; color: var(--text-primary); outline: none; min-height: 28px; }
+    .location-count-badge { background: var(--accent); color: white; font-size: 0.55rem; font-weight: 600; padding: 2px 10px; border-radius: 16px; white-space: nowrap; min-width: 40px; min-height: 26px; display: flex; align-items: center; justify-content: center; }
+    .reset-filters { background: var(--accent-bg); border: none; border-radius: 16px; padding: 4px 12px; font-size: 0.55rem; font-weight: 500; color: var(--accent); cursor: pointer; height: 28px; }
+    .view-toggle { display: flex; gap: 3px; }
+    .view-toggle button { background: var(--accent-bg); border: none; border-radius: 14px; padding: 4px 12px; font-size: 0.6rem; color: var(--accent); cursor: pointer; height: 28px; }
+    .view-toggle button.active { background: var(--accent); color: white; }
+    .cards-wrapper, .table-wrapper { border-radius: var(--radius); background: var(--bg-card); border: 1px solid var(--border-color); max-height: 60vh; overflow-y: auto; padding: 4px; }
+    .table-wrapper { padding: 0; overflow-x: auto; }
+    .empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.8rem; }
+    .item-card { background: var(--bg-card-hover); border-radius: 10px; padding: 8px 12px; margin-bottom: 4px; border-left: 3px solid var(--accent-light); display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 0.85rem; cursor: pointer; }
+    .item-card .card-label { font-size: 0.5rem; font-weight: 700; color: var(--text-muted); background: var(--accent-bg); padding: 1px 8px; border-radius: 8px; min-width: 36px; text-align: center; align-self: center; }
+    .item-card .card-value { color: var(--text-secondary); font-size: 0.85rem; align-self: center; }
+    .item-card .card-value.sifra { font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .item-card .card-tags { display: flex; gap: 3px; flex-wrap: wrap; }
+    .item-card .badge-vrsta { background: #dfe9f5; padding: 2px 12px; border-radius: 14px; font-size: 0.6rem; color: #1a4b74; }
+    .item-card .badge-podvrsta { background: #eef3fa; padding: 2px 12px; border-radius: 14px; font-size: 0.6rem; color: #2d5580; }
+    .kat-art-badge { background: var(--accent); color: white; padding: 1px 8px; border-radius: 8px; font-size: 0.6rem; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.7rem; min-width: 280px; table-layout: fixed; }
+    th { background: var(--accent-bg); color: var(--text-primary); font-weight: 600; padding: 6px 8px; text-align: left; border-bottom: 2px solid var(--border-color); position: sticky; top: 0; z-index: 2; }
+    td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); vertical-align: middle; }
+    .table-row-clickable:hover td { background: var(--accent-bg); cursor: pointer; }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.75rem; font-weight: 600; color: var(--text-primary); }
+    .pagination button { background: var(--accent-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 4px 12px; cursor: pointer; color: var(--accent); font-weight: bold; }
+    .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .item-count { display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; flex-wrap: wrap; gap: 4px; }
+    .export-group { display: flex; gap: 4px; flex-wrap: wrap; }
+    .export-btn { background: var(--accent-bg); border: none; border-radius: 16px; padding: 4px 12px; font-size: 0.6rem; color: var(--accent); cursor: pointer; height: 28px; font-weight: 500; }
+    .export-btn.primary { background: var(--accent); color: white; }
+    .footer-note { margin-top: 8px; font-size: 0.5rem; color: var(--text-muted); text-align: center; border-top: 1px solid var(--border-color); padding-top: 8px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 10px; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-content { background: var(--bg-card); width: 100%; max-width: 550px; border-radius: 16px; padding: 20px; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; }
+    .modal-header h2 { font-size: 1.2rem; color: var(--text-primary); }
+    .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+    .admin-section { border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; background: var(--bg-primary); }
+    .admin-section h3 { font-size: 0.9rem; margin-bottom: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
+    .form-group input, .form-group select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); font-size: 0.85rem; outline: none; width: 100%; }
+    .search-in-select { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 0.75rem; outline: none; width: 100%; margin-bottom: 4px; }
+    .admin-save-btn { background: var(--accent); color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; font-size: 0.9rem; margin-top: 5px; }
     @media (max-width: 480px) {
-      .app-container {
-        padding: 6px 6px 10px;
-        border-radius: 12px;
-      }
-
-      .loc-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-      }
-
-      .loc-selector {
-        flex: 1 1 auto;
-        min-width: 100%;
-      }
-
-      .kat-lok-display {
-        text-align: center;
-        justify-content: center;
-        padding: 4px 10px;
-        min-height: 28px;
-      }
-
-      .search-view-row {
-        flex-direction: row;
-        flex-wrap: wrap;
-        padding: 4px 6px;
-        gap: 4px;
-      }
-
-      .search-wrapper {
-        flex: 1 1 100%;
-        min-width: 0;
-        gap: 4px;
-      }
-
-      .search-wrapper .search-label {
-        display: none;
-      }
-
-      .search-wrapper input {
-        flex: 1;
-        min-width: 60px;
-        font-size: 0.65rem;
-        padding: 3px 8px;
-        min-height: 26px;
-      }
-
-      .location-count-badge {
-        flex-shrink: 0;
-        font-size: 0.5rem;
-        padding: 2px 8px;
-        min-width: 32px;
-        min-height: 24px;
-      }
-
-      .view-toggle-row {
-        flex: 1 1 100%;
-        display: flex;
-        gap: 4px;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-      }
-
-      .view-toggle-row .reset-filters {
-        flex-shrink: 0;
-        font-size: 0.5rem;
-        padding: 3px 10px;
-        min-height: 26px;
-      }
-
-      .view-toggle-row .view-toggle {
-        flex: 1;
-        justify-content: flex-end;
-        gap: 3px;
-      }
-
-      .view-toggle button {
-        font-size: 0.55rem;
-        padding: 3px 10px;
-        min-height: 26px;
-        min-width: 32px;
-      }
-
-      .filter-bar {
-        padding: 4px 6px;
-        gap: 3px 4px;
-        flex-wrap: wrap;
-      }
-
-      .filter-group {
-        flex: 1 0 50px;
-        min-width: 40px;
-      }
-
-      .filter-group select {
-        font-size: 0.6rem;
-        padding: 3px 6px;
-        min-height: 24px;
-        padding-right: 18px;
-      }
-
-      .item-card {
-        font-size: 0.8rem;
-        padding: 6px 10px;
-        gap: 2px 8px;
-      }
-
-      .item-card .card-value.sifra {
-        font-size: 0.85rem;
-      }
-
-      .item-card .card-value {
-        font-size: 0.8rem;
-      }
-
-      .address-box {
-        font-size: 0.65rem;
-        padding: 4px 10px;
-        gap: 2px 10px;
-      }
-
-      .address-box .kupac-box {
-        font-size: 0.75rem;
-      }
-
-      .location-stats {
-        font-size: 0.55rem;
-        gap: 3px 6px;
-      }
-
-      .location-stats .stat-item {
-        padding: 2px 8px;
-      }
-
-      .header h1 {
-        font-size: 1rem;
-      }
-
-      .theme-toggle,
-      .collapse-toggle {
-        width: 28px;
-        height: 28px;
-        font-size: 0.85rem;
-      }
-
-      .import-tools {
-        gap: 3px;
-      }
-
-      .import-tools .file-label,
-      .import-tools .action-btn,
-      .import-tools .clear-btn {
-        font-size: 0.6rem;
-        padding: 3px 8px;
-        min-height: 26px;
-        min-width: 26px;
-      }
-
-      .import-tools.collapsed .file-label,
-      .import-tools.collapsed .action-btn,
-      .import-tools.collapsed .clear-btn {
-        padding: 3px 6px;
-        font-size: 0.7rem;
-        min-width: 26px;
-      }
-
-      .import-tools .file-status {
-        max-width: 60px;
-        font-size: 0.5rem;
-      }
-
-      .item-count {
-        font-size: 0.6rem;
-      }
-
-      .item-count .export-group .export-btn {
-        font-size: 0.55rem;
-        padding: 3px 10px;
-        min-height: 26px;
-        min-width: 32px;
-      }
-
-      table {
-        font-size: 0.6rem;
-        min-width: 180px;
-      }
-
-      th {
-        font-size: 0.55rem;
-        padding: 5px 6px;
-        white-space: nowrap;
-      }
-
-      td {
-        font-size: 0.55rem;
-        padding: 5px 6px;
-      }
-
-      th:nth-child(1),
-      td:nth-child(1) {
-        width: 12%;
-        min-width: 35px;
-      }
-
-      th:nth-child(2),
-      td:nth-child(2) {
-        width: 30%;
-        min-width: 55px;
-      }
-
-      th:nth-child(3),
-      td:nth-child(3) {
-        width: 16%;
-        min-width: 40px;
-      }
-
-      th:nth-child(4),
-      td:nth-child(4) {
-        width: 21%;
-        min-width: 40px;
-      }
-
-      th:nth-child(5),
-      td:nth-child(5) {
-        width: 21%;
-        min-width: 40px;
-      }
-
-      .table-badge-vrsta,
-      .table-badge-podvrsta {
-        font-size: 0.45rem;
-        padding: 1px 6px;
-      }
-
-      .item-card .badge-vrsta,
-      .item-card .badge-podvrsta {
-        font-size: 0.55rem;
-        padding: 1px 10px;
-      }
-
-      .item-card .card-value.sifra .kat-art-badge {
-        font-size: 0.45rem;
-        padding: 1px 8px;
-      }
-
-      .status-bar {
-        font-size: 0.55rem;
-        min-height: 20px;
-      }
-
-      .import-status {
-        font-size: 0.55rem;
-        min-height: 1em;
-      }
-
-      .loc-selector input {
-        font-size: 0.75rem;
-        padding: 5px 10px;
-        min-height: 30px;
-      }
-
-      .loc-suggestions .suggestion-item {
-        font-size: 0.7rem;
-        padding: 6px 10px;
-        min-height: 30px;
-      }
-
-      .empty-state {
-        font-size: 0.7rem;
-        padding: 16px 8px;
-      }
-
-      .footer-note {
-        font-size: 0.45rem;
-      }
-    }
-
-    /* DODATNO ZA VRLO MALE EKRANE (< 400px) */
-    @media (max-width: 400px) {
-      .search-wrapper input {
-        font-size: 0.6rem;
-        padding: 2px 6px;
-        min-height: 24px;
-      }
-      .location-count-badge {
-        font-size: 0.45rem;
-        padding: 1px 6px;
-        min-height: 20px;
-        min-width: 24px;
-      }
-      .view-toggle button {
-        font-size: 0.5rem;
-        padding: 2px 8px;
-        min-height: 24px;
-        min-width: 28px;
-      }
-      .reset-filters {
-        font-size: 0.45rem;
-        padding: 2px 8px;
-        min-height: 24px;
-        min-width: 28px;
-      }
-      .filter-group select {
-        font-size: 0.55rem;
-        padding: 2px 6px;
-        min-height: 22px;
-        padding-right: 16px;
-      }
-      .item-card {
-        font-size: 0.75rem;
-        padding: 4px 8px;
-        gap: 1px 6px;
-      }
-      .item-card .card-value.sifra {
-        font-size: 0.8rem;
-      }
-      .item-card .card-value {
-        font-size: 0.75rem;
-      }
-      .item-card .card-label {
-        font-size: 0.45rem;
-        padding: 0 6px;
-        min-width: 28px;
-      }
-      .item-count .export-group .export-btn {
-        font-size: 0.5rem;
-        padding: 2px 8px;
-        min-height: 24px;
-        min-width: 28px;
-      }
-      .import-tools .file-label,
-      .import-tools .action-btn,
-      .import-tools .clear-btn {
-        font-size: 0.55rem;
-        padding: 2px 6px;
-        min-height: 24px;
-        min-width: 24px;
-      }
-      .import-tools.collapsed .file-label,
-      .import-tools.collapsed .action-btn,
-      .import-tools.collapsed .clear-btn {
-        font-size: 0.6rem;
-        padding: 2px 5px;
-        min-width: 24px;
-      }
-      .header h1 {
-        font-size: 0.9rem;
-      }
-      .theme-toggle,
-      .collapse-toggle {
-        width: 26px;
-        height: 26px;
-        font-size: 0.75rem;
-      }
-      .kat-lok-display {
-        font-size: 0.6rem;
-        padding: 2px 8px;
-        min-height: 24px;
-      }
-      .loc-selector input {
-        font-size: 0.7rem;
-        padding: 4px 8px;
-        min-height: 28px;
-      }
-      .address-box {
-        font-size: 0.6rem;
-        padding: 3px 8px;
-      }
-      .address-box .kupac-box {
-        font-size: 0.7rem;
-      }
-      .location-stats {
-        font-size: 0.5rem;
-      }
-      .location-stats .stat-item {
-        padding: 1px 6px;
-      }
-    }
-
-    @media (max-width: 360px) {
-      .view-toggle-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 3px;
-      }
-      .view-toggle-row .reset-filters {
-        width: 100%;
-        justify-content: center;
-      }
-      .view-toggle-row .view-toggle {
-        justify-content: center;
-      }
-      .filter-group {
-        flex: 1 0 100%;
-      }
-    }
-
-    /* --- ANIMACIJE --- */
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
+      .app-container { padding: 6px 6px 10px; border-radius: 12px; }
+      .loc-row { flex-direction: column; align-items: stretch; gap: 4px; }
+      .modal-content { padding: 15px; }
     }
   </style>
 </head>
 <body>
-  <div class="app-container" id="app">
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-weight:600; font-size:1.1rem;">Obrađujem podatke...</div>
+  </div>
+
+  <div class="app-container">
     <div class="header">
-      <h1> Asortiman <small>2.2</small></h1>
+      <h1> Asortiman <small>3.0</small></h1>
       <div class="header-actions">
-        <button class="collapse-toggle" id="collapseToggle" title="Sažmi alate">📦</button>
-        <button class="theme-toggle" id="themeToggle" title="Tamna tema">🌙</button>
+        <button class="admin-btn" id="adminToggleBtn">⚙️ Admin</button>
+        <button class="collapse-toggle" id="collapseToggle">📦</button>
+        <button class="theme-toggle" id="themeToggle">🌙</button>
       </div>
     </div>
-
     <div class="import-tools" id="importTools">
       <button class="action-btn" id="githubImportBtn" style="background:var(--accent);color:white;font-weight:600;">📥 <span>Preuzmi</span></button>
-      
       <label class="file-label" for="fileInput">📂 <span>Excel</span></label>
       <input type="file" id="fileInput" accept=".xlsx,.xls">
-      
+      <button class="action-btn" id="exportGithubBtn" style="background:#2e7d32;color:white;font-weight:600;">🌐 <span>GitHub Export</span></button>
       <button class="action-btn" id="backupBtn">💾 <span>Backup</span></button>
       <button class="action-btn" id="restoreBtn">📂 <span>Restore</span></button>
       <input type="file" id="restoreInput" accept=".json">
@@ -1424,44 +157,37 @@
       <span class="file-status" id="fileStatus">-</span>
       <span class="import-status" id="importStatus"></span>
     </div>
-
     <div class="status-bar">
       <span id="dataInfo">Nema podataka</span>
       <span class="saved-indicator"><span class="dot gray" id="saveDot"></span><span id="saveStatus">nije</span></span>
     </div>
-
     <div class="location-section">
       <div class="loc-row">
         <div class="loc-selector">
           <input type="text" id="locationInput" placeholder="🔍 Pretraži lokaciju..." autocomplete="off">
+          <button class="quick-add-btn" id="quickAddLocBtn">+</button>
           <div class="loc-suggestions" id="suggestionsContainer"></div>
         </div>
-        <div class="kat-lok-display">
-          <span class="label">📌 Kat.lok:</span>
-          <span class="value" id="katLokacijeDisplay">-</span>
-        </div>
+        <div class="kat-lok-display"><span class="label">📌 Kat.lok:</span> <span class="value" id="katLokacijeDisplay">-</span></div>
       </div>
-
       <div class="location-stats" id="locationStats"></div>
-      <div class="address-box" id="addressBox">
+      <div class="address-box">
         <span class="kupac-box"><span class="label">👤 Kupac:</span> <span id="kupacDisplay">-</span></span>
         <span><span class="label">📍 Adresa:</span> <span id="addrDisplay">-</span></span>
         <span><span class="label">🏙️ Grad:</span> <span id="cityDisplay">-</span></span>
       </div>
     </div>
-
     <div class="filter-bar">
       <div class="filter-group"><label>Vrsta</label><select id="filterVrsta"><option value="">Sve</option></select></div>
       <div class="filter-group"><label>Podvrsta</label><select id="filterPodvrsta"><option value="">Sve</option></select></div>
     </div>
-
     <div class="search-view-row">
       <div class="search-wrapper">
         <span class="search-label">Pretraga</span>
-        <input type="text" id="searchInput" placeholder="🔍 Artikl, šifra, EAN..." autocomplete="off">
+        <input type="text" id="searchInput" placeholder="🔍 Artikl, šifra, EAN... (Ctrl+F)" autocomplete="off">
         <span class="location-count-badge" id="locationCountBadge">0 lok.</span>
       </div>
-      <div class="view-toggle-row">
+      <div style="display:flex; gap:4px; align-items:center;">
         <button class="reset-filters" id="resetFiltersBtn">✕ Reset</button>
         <div class="view-toggle">
           <button id="viewCards" class="active">📇 Kartice</button>
@@ -1469,30 +195,15 @@
         </div>
       </div>
     </div>
-
-    <div class="cards-wrapper" id="cardsContainer">
-      <div class="empty-state">📂 Uvezite Excel datoteku</div>
-    </div>
-
+    <div class="cards-wrapper" id="cardsContainer"><div class="empty-state">📂 Uvezite Excel datoteku</div></div>
     <div class="table-wrapper" id="tableContainer" style="display:none;">
-      <table>
-        <thead>
-          <tr>
-            <th>Šifra</th>
-            <th>Artikl</th>
-            <th>EAN</th>
-            <th>Vrsta</th>
-            <th>Podvrsta</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody">
-          <tr>
-            <td colspan="5" class="empty-state">📂 Uvezite Excel datoteku</td>
-          </tr>
-        </tbody>
-      </table>
+      <table><thead><tr><th>Šifra</th><th>Artikl</th><th>EAN</th><th>Vrsta</th><th>Podvrsta</th></tr></thead><tbody id="tableBody"></tbody></table>
     </div>
-
+    <div class="pagination" id="paginationControls" style="display:none;">
+      <button id="prevPageBtn" disabled>◀ Prethodna</button>
+      <span id="pageInfo">1 / 1</span>
+      <button id="nextPageBtn" disabled>Sljedeća ▶</button>
+    </div>
     <div class="item-count">
       <span id="itemCount">0 artikala</span>
       <div class="export-group">
@@ -1501,1434 +212,852 @@
         <button class="export-btn" id="exportCustomerBtn">🏬 Kupac</button>
       </div>
     </div>
-    <div class="footer-note">💾 IndexedDB • 📶 offline • 🔄 backup/restore JSON</div>
+    <div class="footer-note">💾 IndexedDB • 📶 offline • 🌐 GitHub Export (full DB) • 🔄 backup/restore JSON</div>
+  </div>
+
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-content">
+      <div class="modal-header"><h2>⚙️ Administracija</h2><button class="close-modal" id="closeAdminBtn">×</button></div>
+
+      <div class="admin-section">
+        <h3>1. Unos/Ažuriranje Artikla & Sinhronizacija Lokacija</h3>
+        <div class="form-group"><label>Kupac</label><select id="adminKupacArt"><option value="">Odaberi kupca...</option></select></div>
+        <div class="form-group"><label>AWT ŠIFRA</label><input list="adminArtikliList" id="adminSifraArt" placeholder="Upišite šifru..."><datalist id="adminArtikliList"></datalist></div>
+        <div id="adminArticleStatus" style="font-size:0.7rem;font-weight:600;margin-bottom:8px;padding:4px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);">—</div>
+        <div class="form-group"><label>ARTIKL</label><input id="adminArtiklArt" placeholder="Naziv..."></div>
+        <div class="form-group"><label>EAN</label><input id="adminEanArt" placeholder="EAN..."></div>
+        <div class="form-group"><label>VRSTA</label><input id="adminVrstaArt" placeholder="Vrsta..."></div>
+        <div class="form-group"><label>PODVRSTA</label><input id="adminPodvrstaArt" placeholder="Podvrsta..."></div>
+        <div class="form-group"><label>KATEGORIJA ARTIKLA</label><input type="text" id="adminNewKatArt" placeholder="npr. 13"></div>
+        <div class="form-group">
+          <label>Pridruži iste lokacije kupca kao za (Artikl)</label>
+          <input type="text" id="adminCopyFromArtSearch" class="search-in-select" placeholder="🔍 Pretraži artikle..." autocomplete="off">
+          <select id="adminCopyFromArt"><option value="">Odaberi artikl...</option></select>
+        </div>
+        <button class="admin-save-btn" id="saveAdminArticleBtn">💾 Spremi i Sinhroniziraj</button>
+      </div>
+
+      <div class="admin-section">
+        <h3>2. Unos/Ažuriranje Kategorije Lokacije & Sinhronizacija Artikala</h3>
+        <div class="form-group"><label>Kupac</label><select id="adminKupacLoc"><option value="">Odaberi kupca...</option></select></div>
+        <div class="form-group"><label>LOKACIJA</label><input list="adminLokacijeList" id="adminLokacija" placeholder="Upiši lokaciju..."><datalist id="adminLokacijeList"></datalist></div>
+        <div id="adminLocationStatus" style="font-size:0.7rem;font-weight:600;margin-bottom:8px;padding:4px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);">—</div>
+        <div class="form-group"><label>ADRESA</label><input id="adminAdresaLoc" placeholder="Adresa..."></div>
+        <div class="form-group"><label>GRAD</label><input id="adminGradLoc" placeholder="Grad..."></div>
+        <div class="form-group"><label>KATEGORIJA LOKACIJE</label><input type="text" id="adminNewKatLok" placeholder="npr. 10"></div>
+        <div class="form-group">
+          <label>Pridruži iste artikle lokaciji kupca kao za lokaciju</label>
+          <input type="text" id="adminCopyFromLocSearch" class="search-in-select" placeholder="🔍 Pretraži lokacije..." autocomplete="off">
+          <select id="adminCopyFromLoc"><option value="">Odaberi lokaciju...</option></select>
+        </div>
+        <button class="admin-save-btn" id="saveAdminLocationBtn" style="background:#2e7d32;">💾 Spremi i Sinhroniziraj</button>
+      </div>
+
+      <div class="admin-section" style="border-color:#d32f2f;border-width:2px;">
+        <h3 style="color:#c62828;">3. Ukloni artikl iz asortimana kupca</h3>
+        <div class="form-group"><label>Kupac</label><select id="adminKupacDelArt"><option value="">Odaberi kupca...</option></select></div>
+        <div class="form-group">
+          <label>Artikl za brisanje</label>
+          <input type="text" id="adminDelArtSearch" class="search-in-select" placeholder="🔍 Pretraži artikle..." autocomplete="off">
+          <select id="adminDelArt"><option value="">Odaberi artikl...</option></select>
+        </div>
+        <div id="adminDelArtInfo" style="font-size:0.7rem;font-weight:600;margin-bottom:8px;padding:6px 10px;border-radius:6px;background:#fee8e8;color:#b13a3a;display:none;">—</div>
+        <button class="admin-save-btn" id="deleteAdminArticleBtn" style="background:#c62828;">🗑️ Ukloni artikl potpuno</button>
+      </div>
+
+      <div class="admin-section" style="border-color:#d32f2f;border-width:2px;">
+        <h3 style="color:#c62828;">4. Ukloni lokaciju kupca</h3>
+        <div class="form-group"><label>Kupac</label><select id="adminKupacDelLoc"><option value="">Odaberi kupca...</option></select></div>
+        <div class="form-group">
+          <label>Lokacija za brisanje</label>
+          <input type="text" id="adminDelLocSearch" class="search-in-select" placeholder="🔍 Pretraži lokacije..." autocomplete="off">
+          <select id="adminDelLoc"><option value="">Odaberi lokaciju...</option></select>
+        </div>
+        <div id="adminDelLocInfo" style="font-size:0.7rem;font-weight:600;margin-bottom:8px;padding:6px 10px;border-radius:6px;background:#fee8e8;color:#b13a3a;display:none;">—</div>
+        <button class="admin-save-btn" id="deleteAdminLocationBtn" style="background:#c62828;">🗑️ Ukloni lokaciju potpuno</button>
+      </div>
+    </div>
   </div>
 
   <script>
     (function() {
-      // --- DB Constants ---
-      const DB_NAME = 'AsortimanDB';
-      const STORE_NAME = 'articles';
-      const DB_VERSION = 20;
-
-      // --- Database functions ---
+      const DB_NAME = 'AsortimanDB', STORE_NAME = 'articles', DB_VERSION = 20;
       function openDB() {
         return new Promise((resolve, reject) => {
-          const request = indexedDB.open(DB_NAME, DB_VERSION);
-          request.onupgradeneeded = (e) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
             const db = e.target.result;
-            if (db.objectStoreNames.contains(STORE_NAME)) {
-              db.deleteObjectStore(STORE_NAME);
-            }
-            const store = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-            store.createIndex('lokacija', 'lokacija', { unique: false });
-            store.createIndex('vrsta', 'vrsta', { unique: false });
-            store.createIndex('podvrsta', 'podvrsta', { unique: false });
-            store.createIndex('awtSifra', 'awtSifra', { unique: false });
-            store.createIndex('artikl', 'artikl', { unique: false });
-            store.createIndex('kupac', 'kupac', { unique: false });
+            if (db.objectStoreNames.contains(STORE_NAME)) db.deleteObjectStore(STORE_NAME);
+            const s = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+            ['lokacija', 'vrsta', 'podvrsta', 'awtSifra', 'artikl', 'kupac'].forEach(n => s.createIndex(n, n, { unique: false }));
           };
-          request.onsuccess = (e) => resolve(e.target.result);
-          request.onerror = (e) => {
-            console.error('openDB error:', e.target.error);
-            reject(e.target.error);
-          };
-          request.onblocked = () => {
-            reject(new Error('Baza je blokirana. Zatvorite druge kartice s ovom aplikacijom.'));
-          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = (e) => reject(e.target.error);
         });
       }
-
-      async function saveAllData(dataArray) {
-        try {
-          const db = await openDB();
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          await store.clear();
-          for (const item of dataArray) {
-            store.add(item);
-          }
-          return new Promise((resolve, reject) => {
-            tx.oncomplete = () => resolve();
-            tx.onerror = (e) => reject(e.target.error);
-          });
-        } catch (err) {
-          console.error('saveAllData error:', err);
-          throw err;
-        }
+      async function applyChanges(changes) {
+        const toAdd = changes.toAdd || [], toUpdate = changes.toUpdate || [], toDelete = changes.toDelete || [];
+        if (!toAdd.length && !toUpdate.length && !toDelete.length) return;
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const addRequests = [];
+        for (const item of toAdd) { const c = { ...item }; delete c.id; addRequests.push({ item, req: store.add(c) }); }
+        for (const item of toUpdate) if (item.id != null) store.put(item);
+        for (const id of toDelete) if (id != null) store.delete(id);
+        return new Promise((resolve, reject) => {
+          tx.oncomplete = () => { for (const { item, req } of addRequests) item.id = req.result; resolve(); };
+          tx.onerror = (e) => reject((e.target && e.target.error) || new Error('DB error'));
+          tx.onabort = () => reject(tx.error || new Error('DB aborted'));
+        });
       }
-
+      async function replaceAllData(dataArray) {
+        if (!Array.isArray(dataArray) || !dataArray.length) throw new Error('Prazan set.');
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.clear();
+        const addRequests = [];
+        for (const item of dataArray) { const c = { ...item }; delete c.id; addRequests.push({ item, req: store.add(c) }); }
+        return new Promise((resolve, reject) => {
+          tx.oncomplete = () => { for (const { item, req } of addRequests) item.id = req.result; resolve(dataArray.length); };
+          tx.onerror = (e) => reject((e.target && e.target.error) || new Error('DB error'));
+          tx.onabort = () => reject(tx.error || new Error('DB aborted'));
+        });
+      }
       async function loadAllData() {
-        try {
-          const db = await openDB();
-          return new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE_NAME, 'readonly');
-            const store = tx.objectStore(STORE_NAME);
-            const request = store.getAll();
-            request.onsuccess = () => resolve(request.result);
-            request.onerror = (e) => reject(e.target.error);
-          });
-        } catch (err) {
-          console.error('loadAllData error:', err);
-          throw err;
-        }
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = (e) => reject(e.target.error);
+        });
       }
-
       async function clearAllDataDB() {
-        try {
-          const db = await openDB();
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          store.clear();
-          return new Promise((resolve, reject) => {
-            tx.oncomplete = () => resolve();
-            tx.onerror = (e) => reject(e.target.error);
-          });
-        } catch (err) {
-          console.error('clearAllDataDB error:', err);
-          throw err;
-        }
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).clear();
+        return new Promise((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = (e) => reject(e.target.error); });
       }
 
-      // --- State ---
-      let fullData = [],
-        locationSet = new Set(),
-        locationMap = new Map(),
-        currentView = 'cards',
-        importDate = localStorage.getItem('asortimanImportDate') || null;
-      let searchTimeout = null;
-      let locationInputTimeout = null;
-      let selectedSuggestionIndex = -1;
-      let currentKupac = '';
-      let currentLoc = '';
+      let fullData = [];
+      let importDate = localStorage.getItem('asortimanImportDate') || null;
+      let searchTimeout = null, locationInputTimeout = null, selectedSuggestionIndex = -1;
+      let currentKupac = '', currentLoc = '';
       let toolsCollapsed = localStorage.getItem('asortimanToolsCollapsed') === 'true';
+      let dataByLocation = new Map(), dataByCustomer = new Map(), filtersByLocation = new Map();
+      let locationArticleCount = new Map(), customerLocationCount = new Map();
+      let uniqueCustomersList = [], locationSet = new Set(), locationMap = new Map();
+      let currentView = 'cards', currentPage = 0, currentFilteredData = [], lastCountBadgeKey = '';
+      const itemsPerPage = 50;
 
-      // --- DOM refs ---
-      const locationInput = document.getElementById('locationInput');
-      const suggestionsContainer = document.getElementById('suggestionsContainer');
-      const addrDisplay = document.getElementById('addrDisplay');
-      const cityDisplay = document.getElementById('cityDisplay');
-      const kupacDisplay = document.getElementById('kupacDisplay');
-      const katLokacijeDisplay = document.getElementById('katLokacijeDisplay');
-      const locationStats = document.getElementById('locationStats');
-      const tableBody = document.getElementById('tableBody');
-      const cardsContainer = document.getElementById('cardsContainer');
-      const tableContainer = document.getElementById('tableContainer');
-      const filterVrsta = document.getElementById('filterVrsta');
-      const filterPodvrsta = document.getElementById('filterPodvrsta');
-      const searchInput = document.getElementById('searchInput');
-      const locationCountBadge = document.getElementById('locationCountBadge');
-      const resetBtn = document.getElementById('resetFiltersBtn');
-      const fileInput = document.getElementById('fileInput');
-      const fileStatus = document.getElementById('fileStatus');
-      const itemCount = document.getElementById('itemCount');
-      const clearDataBtn = document.getElementById('clearDataBtn');
-      const dataInfo = document.getElementById('dataInfo');
-      const saveDot = document.getElementById('saveDot');
-      const saveStatus = document.getElementById('saveStatus');
-      const backupBtn = document.getElementById('backupBtn');
-      const restoreBtn = document.getElementById('restoreBtn');
-      const restoreInput = document.getElementById('restoreInput');
-      const viewCardsBtn = document.getElementById('viewCards');
-      const viewTableBtn = document.getElementById('viewTable');
-      const importStatus = document.getElementById('importStatus');
-      const exportFilteredBtn = document.getElementById('exportFilteredBtn');
-      const exportLocationsBtn = document.getElementById('exportLocationsBtn');
-      const exportCustomerBtn = document.getElementById('exportCustomerBtn');
-      const themeToggle = document.getElementById('themeToggle');
-      const githubImportBtn = document.getElementById('githubImportBtn');
-      const collapseToggle = document.getElementById('collapseToggle');
-      const importTools = document.getElementById('importTools');
+      const $ = (id) => document.getElementById(id);
+      const loadingOverlay = $('loadingOverlay'), loadingText = $('loadingText');
+      const locationInput = $('locationInput'), suggestionsContainer = $('suggestionsContainer');
+      const addrDisplay = $('addrDisplay'), cityDisplay = $('cityDisplay'), kupacDisplay = $('kupacDisplay');
+      const katLokacijeDisplay = $('katLokacijeDisplay'), locationStats = $('locationStats');
+      const tableBody = $('tableBody'), cardsContainer = $('cardsContainer'), tableContainer = $('tableContainer');
+      const filterVrsta = $('filterVrsta'), filterPodvrsta = $('filterPodvrsta');
+      const searchInput = $('searchInput'), locationCountBadge = $('locationCountBadge');
+      const resetBtn = $('resetFiltersBtn'), fileInput = $('fileInput'), fileStatus = $('fileStatus');
+      const itemCount = $('itemCount'), clearDataBtn = $('clearDataBtn'), dataInfo = $('dataInfo');
+      const saveDot = $('saveDot'), saveStatus = $('saveStatus');
+      const backupBtn = $('backupBtn'), restoreBtn = $('restoreBtn'), restoreInput = $('restoreInput');
+      const viewCardsBtn = $('viewCards'), viewTableBtn = $('viewTable');
+      const importStatus = $('importStatus'), exportFilteredBtn = $('exportFilteredBtn');
+      const exportLocationsBtn = $('exportLocationsBtn'), exportCustomerBtn = $('exportCustomerBtn');
+      const themeToggle = $('themeToggle'), githubImportBtn = $('githubImportBtn');
+      const exportGithubBtn = $('exportGithubBtn');
+      const collapseToggle = $('collapseToggle'), importTools = $('importTools');
+      const quickAddLocBtn = $('quickAddLocBtn'), paginationControls = $('paginationControls');
+      const prevPageBtn = $('prevPageBtn'), nextPageBtn = $('nextPageBtn'), pageInfo = $('pageInfo');
+      const adminToggleBtn = $('adminToggleBtn'), adminModal = $('adminModal'), closeAdminBtn = $('closeAdminBtn');
+      const adminKupacArt = $('adminKupacArt'), adminSifraArt = $('adminSifraArt'), adminArtikliList = $('adminArtikliList');
+      const adminNewKatArt = $('adminNewKatArt'), adminCopyFromArt = $('adminCopyFromArt'), adminCopyFromArtSearch = $('adminCopyFromArtSearch');
+      const saveAdminArticleBtn = $('saveAdminArticleBtn'), adminArtiklArt = $('adminArtiklArt'), adminEanArt = $('adminEanArt');
+      const adminVrstaArt = $('adminVrstaArt'), adminPodvrstaArt = $('adminPodvrstaArt'), adminArticleStatus = $('adminArticleStatus');
+      const adminKupacLoc = $('adminKupacLoc'), adminLokacija = $('adminLokacija'), adminLokacijeList = $('adminLokacijeList');
+      const adminNewKatLok = $('adminNewKatLok'), saveAdminLocationBtn = $('saveAdminLocationBtn');
+      const adminAdresaLoc = $('adminAdresaLoc'), adminGradLoc = $('adminGradLoc');
+      const adminCopyFromLoc = $('adminCopyFromLoc'), adminCopyFromLocSearch = $('adminCopyFromLocSearch');
+      const adminLocationStatus = $('adminLocationStatus');
+      const adminKupacDelArt = $('adminKupacDelArt'), adminDelArtSearch = $('adminDelArtSearch');
+      const adminDelArt = $('adminDelArt'), adminDelArtInfo = $('adminDelArtInfo');
+      const deleteAdminArticleBtn = $('deleteAdminArticleBtn');
+      const adminKupacDelLoc = $('adminKupacDelLoc'), adminDelLocSearch = $('adminDelLocSearch');
+      const adminDelLoc = $('adminDelLoc'), adminDelLocInfo = $('adminDelLocInfo');
+      const deleteAdminLocationBtn = $('deleteAdminLocationBtn');
 
-      // --- Collapse toggle ---
-      if (toolsCollapsed) {
-        importTools.classList.add('collapsed');
-        collapseToggle.textContent = '📦';
-      } else {
-        collapseToggle.textContent = '📂';
+      function showLoading(text) { loadingText.textContent = text; loadingOverlay.classList.add('active'); document.body.style.pointerEvents = 'none'; return new Promise(r => setTimeout(r, 30)); }
+      function hideLoading() { loadingOverlay.classList.remove('active'); document.body.style.pointerEvents = 'auto'; }
+
+      function buildIndexes() {
+        dataByLocation.clear(); dataByCustomer.clear(); filtersByLocation.clear();
+        locationArticleCount.clear(); customerLocationCount.clear(); locationSet.clear(); locationMap.clear();
+        const vrstePerLoc = new Map(), podvrstePerLoc = new Map(), kupacLocs = new Map(), locInfoTemp = new Map();
+        for (const row of fullData) {
+          if (!dataByLocation.has(row.lokacija)) dataByLocation.set(row.lokacija, []);
+          dataByLocation.get(row.lokacija).push(row);
+          locationSet.add(row.lokacija);
+          locationArticleCount.set(row.lokacija, (locationArticleCount.get(row.lokacija) || 0) + 1);
+          if (row.kupac) {
+            if (!dataByCustomer.has(row.kupac)) dataByCustomer.set(row.kupac, []);
+            dataByCustomer.get(row.kupac).push(row);
+            if (!kupacLocs.has(row.kupac)) kupacLocs.set(row.kupac, new Set());
+            kupacLocs.get(row.kupac).add(row.lokacija);
+          }
+          if (!vrstePerLoc.has(row.lokacija)) vrstePerLoc.set(row.lokacija, new Set());
+          if (row.vrsta) vrstePerLoc.get(row.lokacija).add(row.vrsta);
+          if (!podvrstePerLoc.has(row.lokacija)) podvrstePerLoc.set(row.lokacija, new Set());
+          if (row.podvrsta) podvrstePerLoc.get(row.lokacija).add(row.podvrsta);
+          if (!locInfoTemp.has(row.lokacija)) locInfoTemp.set(row.lokacija, { adresa: row.adresa || '', grad: row.grad || '', kupac: row.kupac || '', katLokacije: [], katFrekvencija: {} });
+          if (row.katLokacije) {
+            const katValues = typeof row.katLokacije === 'string' ? row.katLokacije.split(',').map(s => s.trim()).filter(s => s) : (Array.isArray(row.katLokacije) ? row.katLokacije : []);
+            const info = locInfoTemp.get(row.lokacija);
+            katValues.forEach(k => { if (!info.katLokacije.includes(k)) info.katLokacije.push(k); info.katFrekvencija[k] = (info.katFrekvencija[k] || 0) + 1; });
+          }
+        }
+        dataByLocation.forEach(arr => arr.sort((a, b) => (a.vrsta || '').localeCompare(b.vrsta || 'hr') || (a.podvrsta || '').localeCompare(b.podvrsta || 'hr')));
+        for (const loc of dataByLocation.keys()) filtersByLocation.set(loc, { vrste: [...(vrstePerLoc.get(loc) || [])].sort(), podvrste: [...(podvrstePerLoc.get(loc) || [])].sort() });
+        uniqueCustomersList = [...dataByCustomer.keys()].sort();
+        kupacLocs.forEach((s, k) => customerLocationCount.set(k, s.size));
+        locInfoTemp.forEach((v, k) => locationMap.set(k, v));
+        lastCountBadgeKey = '';
       }
 
-      collapseToggle.addEventListener('click', () => {
-        toolsCollapsed = !toolsCollapsed;
-        importTools.classList.toggle('collapsed', toolsCollapsed);
-        collapseToggle.textContent = toolsCollapsed ? '📦' : '📂';
-        localStorage.setItem('asortimanToolsCollapsed', toolsCollapsed);
-      });
-
-      // --- Theme ---
-      let darkTheme = localStorage.getItem('asortimanTheme') === 'dark';
-      if (darkTheme) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        themeToggle.textContent = '☀️';
-      }
-
-      themeToggle.addEventListener('click', () => {
-        darkTheme = !darkTheme;
-        document.documentElement.setAttribute('data-theme', darkTheme ? 'dark' : '');
-        localStorage.setItem('asortimanTheme', darkTheme ? 'dark' : 'light');
-        themeToggle.textContent = darkTheme ? '☀️' : '🌙';
-      });
-
-      // --- Utilities ---
       function normalizeStr(str) { return str ? String(str).trim() : ''; }
-
-      function updateSaveStatus(saved) {
-        saveDot.className = 'dot' + (saved ? '' : ' gray');
-        saveStatus.textContent = saved ? 'spremljeno' : 'nije';
-      }
-
+      function updateSaveStatus(saved) { saveDot.className = 'dot' + (saved ? '' : ' gray'); saveStatus.textContent = saved ? 'spremljeno' : 'nije'; }
       function updateDataInfo() {
         let info = fullData.length ? `${fullData.length} linija, ${locationSet.size} lok` : 'Nema podataka';
-        if (importDate) {
-          const d = new Date(importDate);
-          const formatted = d.toLocaleDateString('hr-HR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-          info += ` • 📅 ${formatted}`;
-        }
+        if (importDate) info += ` • 📅 ${new Date(importDate).toLocaleDateString('hr-HR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
         dataInfo.textContent = info;
       }
+      function setImportDate() { importDate = new Date().toISOString(); localStorage.setItem('asortimanImportDate', importDate); updateDataInfo(); }
 
-      function setImportDate() {
-        const now = new Date().toISOString();
-        importDate = now;
-        localStorage.setItem('asortimanImportDate', now);
-        updateDataInfo();
+      function populateFiltersForLocation(loc) {
+        const lf = filtersByLocation.get(loc);
+        const vrste = lf ? lf.vrste : [];
+        const cv = filterVrsta.value;
+        filterVrsta.innerHTML = '<option value="">Sve</option>' + vrste.map(v => `<option value="${v}">${v}</option>`).join('');
+        if (cv && vrste.includes(cv)) filterVrsta.value = cv;
+        updatePodvrstaFilterForLocation(loc);
       }
-
-      function clearImportDate() {
-        importDate = null;
-        localStorage.removeItem('asortimanImportDate');
-        updateDataInfo();
+      function updatePodvrstaFilterForLocation(loc) {
+        const lf = filtersByLocation.get(loc);
+        if (!lf) { filterPodvrsta.innerHTML = '<option value="">Sve</option>'; return; }
+        let pod = lf.podvrste;
+        if (filterVrsta.value) {
+          const rows = dataByLocation.get(loc) || [];
+          const set = new Set();
+          for (const r of rows) if (r.vrsta === filterVrsta.value && r.podvrsta) set.add(r.podvrsta);
+          pod = [...set].sort();
+        }
+        const cp = filterPodvrsta.value;
+        filterPodvrsta.innerHTML = '<option value="">Sve</option>' + pod.map(p => `<option value="${p}">${p}</option>`).join('');
+        if (cp && pod.includes(cp)) filterPodvrsta.value = cp;
       }
-
-      function getKupacLocationCount() {
-        if (!currentKupac || !fullData.length) return 0;
-        const uniqueLokacije = new Set();
-        fullData.forEach(row => {
-          if (row.kupac === currentKupac && row.lokacija) {
-            uniqueLokacije.add(row.lokacija);
-          }
-        });
-        return uniqueLokacije.size;
-      }
-
       function updateLocationStats() {
-        const loc = locationInput.value.trim();
-        const currentLocValid = loc && locationSet.has(loc);
-
-        const kupacLocCount = getKupacLocationCount();
-
-        let statsHtml = '';
-        if (currentKupac) {
-          statsHtml += `<span class="stat-item">👤 <span class="num">${currentKupac}</span></span>`;
-          statsHtml += `<span class="stat-item">📊 <span class="num">${kupacLocCount}</span> lokacija</span>`;
-        }
-
-        if (currentLocValid) {
-          const total = fullData.filter(r => r.lokacija === loc).length;
-          statsHtml += `<span class="stat-item">📦 <span class="num">${total}</span> artikala</span>`;
-        }
-
-        locationStats.innerHTML = statsHtml || '';
+        let s = '';
+        if (currentKupac) { s += `<span class="stat-item">👤 <span class="num">${currentKupac}</span></span>`; s += `<span class="stat-item">📊 <span class="num">${customerLocationCount.get(currentKupac) || 0}</span> lokacija</span>`; }
+        if (currentLoc && locationSet.has(currentLoc)) s += `<span class="stat-item">📦 <span class="num">${locationArticleCount.get(currentLoc) || 0}</span> artikala</span>`;
+        locationStats.innerHTML = s;
       }
-
       function updateAddressDisplay(loc) {
         currentLoc = loc;
-        if (!loc || !locationMap.has(loc)) {
-          addrDisplay.textContent = '-';
-          cityDisplay.textContent = '-';
-          kupacDisplay.textContent = '-';
-          katLokacijeDisplay.textContent = '-';
-          currentKupac = '';
-          updateLocationStats();
-          return;
-        }
+        if (!loc || !locationMap.has(loc)) { addrDisplay.textContent = '-'; cityDisplay.textContent = '-'; kupacDisplay.textContent = '-'; katLokacijeDisplay.textContent = '-'; currentKupac = ''; updateLocationStats(); return; }
         const info = locationMap.get(loc);
-        addrDisplay.textContent = info.adresa || '-';
-        cityDisplay.textContent = info.grad || '-';
-        kupacDisplay.textContent = info.kupac || '-';
+        addrDisplay.textContent = info.adresa || '-'; cityDisplay.textContent = info.grad || '-'; kupacDisplay.textContent = info.kupac || '-';
         currentKupac = info.kupac || '';
-
-        let katLokacije = info.katLokacije || [];
-        if (typeof katLokacije === 'string') {
-          katLokacije = katLokacije.split(',').map(s => s.trim()).filter(s => s);
-        }
-        if (!Array.isArray(katLokacije)) katLokacije = [];
-
-        if (katLokacije.length > 0) {
-          const sorted = [...katLokacije].sort((a, b) => {
-            const freqA = info.katFrekvencija ? info.katFrekvencija[a] || 0 : 0;
-            const freqB = info.katFrekvencija ? info.katFrekvencija[b] || 0 : 0;
-            return freqB - freqA;
-          });
-          katLokacijeDisplay.textContent = sorted.join(' / ');
-        } else {
-          katLokacijeDisplay.textContent = '-';
-        }
-        updateLocationStats();
+        if (info.katLokacije && info.katLokacije.length) katLokacijeDisplay.textContent = [...info.katLokacije].sort((a, b) => (info.katFrekvencija[b] || 0) - (info.katFrekvencija[a] || 0)).join(' / ');
+        else katLokacijeDisplay.textContent = '-';
+        populateFiltersForLocation(loc); updateLocationStats();
       }
-
-      function populateFilters() {
-        const vrstaSet = new Set(),
-          podvrstaSet = new Set();
-        for (const row of fullData) {
-          if (row.vrsta) vrstaSet.add(row.vrsta);
-          if (row.podvrsta) podvrstaSet.add(row.podvrsta);
-        }
-        const currentVrsta = filterVrsta.value;
-        filterVrsta.innerHTML = '<option value="">Sve</option>';
-        Array.from(vrstaSet).sort((a, b) => a.localeCompare(b, 'hr')).forEach(v => {
-          const opt = document.createElement('option');
-          opt.value = v;
-          opt.textContent = v;
-          filterVrsta.appendChild(opt);
-        });
-        if (currentVrsta && vrstaSet.has(currentVrsta)) filterVrsta.value = currentVrsta;
-        else filterVrsta.value = '';
-
-        const currentPod = filterPodvrsta.value;
-        filterPodvrsta.innerHTML = '<option value="">Sve</option>';
-        Array.from(podvrstaSet).sort((a, b) => a.localeCompare(b, 'hr')).forEach(p => {
-          const opt = document.createElement('option');
-          opt.value = p;
-          opt.textContent = p;
-          filterPodvrsta.appendChild(opt);
-        });
-        if (currentPod && podvrstaSet.has(currentPod)) filterPodvrsta.value = currentPod;
-        else filterPodvrsta.value = '';
-      }
-
-      function updatePodvrstaFilter() {
-        const selectedVrsta = filterVrsta.value;
-        const podvrstaSet = new Set();
-        for (const row of fullData) {
-          if (!selectedVrsta || row.vrsta === selectedVrsta) {
-            if (row.podvrsta) podvrstaSet.add(row.podvrsta);
-          }
-        }
-        const currentPod = filterPodvrsta.value;
-        filterPodvrsta.innerHTML = '<option value="">Sve</option>';
-        Array.from(podvrstaSet).sort((a, b) => a.localeCompare(b, 'hr')).forEach(p => {
-          const opt = document.createElement('option');
-          opt.value = p;
-          opt.textContent = p;
-          filterPodvrsta.appendChild(opt);
-        });
-        if (currentPod && podvrstaSet.has(currentPod)) filterPodvrsta.value = currentPod;
-        else filterPodvrsta.value = '';
-      }
-
       function updateLocationCountBadge() {
-        const searchTerm = searchInput.value.trim().toLowerCase();
-        if (!searchTerm || !fullData.length || !currentKupac) {
-          locationCountBadge.textContent = '0 lok.';
-          return;
-        }
-
-        const matchingArticles = fullData.filter(row => {
-          if (row.kupac !== currentKupac) return false;
-
-          const sifra = (row.awtSifra || '').toLowerCase();
-          const artikl = (row.artikl || '').toLowerCase();
-          const ean = (row.ean || '').toLowerCase();
-          const vrsta = (row.vrsta || '').toLowerCase();
-          const podvrsta = (row.podvrsta || '').toLowerCase();
-          return sifra.includes(searchTerm) || artikl.includes(searchTerm) || ean.includes(searchTerm) ||
-            vrsta.includes(searchTerm) || podvrsta.includes(searchTerm);
-        });
-
-        const uniqueLocations = new Set();
-        matchingArticles.forEach(row => {
-          if (row.lokacija) uniqueLocations.add(row.lokacija);
-        });
-
-        const count = uniqueLocations.size;
-        locationCountBadge.textContent = `${count} lok.`;
+        const s = searchInput.value.trim().toLowerCase();
+        const key = currentKupac + '|' + s;
+        if (key === lastCountBadgeKey) return;
+        lastCountBadgeKey = key;
+        if (!s || !currentKupac) { locationCountBadge.textContent = '0 lok.'; return; }
+        const rows = dataByCustomer.get(currentKupac) || [];
+        const set = new Set();
+        for (const row of rows) if ((row.awtSifra||'').toLowerCase().includes(s) || (row.artikl||'').toLowerCase().includes(s) || (row.ean||'').toLowerCase().includes(s) || (row.vrsta||'').toLowerCase().includes(s) || (row.podvrsta||'').toLowerCase().includes(s)) if (row.lokacija) set.add(row.lokacija);
+        locationCountBadge.textContent = `${set.size} lok.`;
       }
-
-      function getFilteredByCriteria() {
-        let filtered = fullData;
-        
-        const vrstaFilter = filterVrsta.value;
-        if (vrstaFilter) filtered = filtered.filter(row => row.vrsta === vrstaFilter);
-
-        const podFilter = filterPodvrsta.value;
-        if (podFilter) filtered = filtered.filter(row => row.podvrsta === podFilter);
-
-        const search = searchInput.value.trim().toLowerCase();
-        if (search) {
-          filtered = filtered.filter(row => {
-            const sifra = (row.awtSifra || '').toLowerCase();
-            const artikl = (row.artikl || '').toLowerCase();
-            const ean = (row.ean || '').toLowerCase();
-            const vrsta = (row.vrsta || '').toLowerCase();
-            const podvrsta = (row.podvrsta || '').toLowerCase();
-            return sifra.includes(search) || artikl.includes(search) || ean.includes(search) ||
-              vrsta.includes(search) || podvrsta.includes(search);
-          });
-        }
-
-        return filtered;
-      }
-
       function getFilteredData() {
         let loc = locationInput.value.trim();
-        if (loc && !locationSet.has(loc)) {
-          const match = Array.from(locationSet).find(l => l.toLowerCase() === loc.toLowerCase());
-          if (match) { loc = match;
-            locationInput.value = match; } else loc = '';
-        } else if (!loc || !locationSet.has(loc)) loc = '';
-
-        if (!loc || fullData.length === 0) return [];
-
-        let filtered = fullData.filter(row => row.lokacija === loc);
-
-        const vrstaFilter = filterVrsta.value;
-        if (vrstaFilter) filtered = filtered.filter(row => row.vrsta === vrstaFilter);
-
-        const podFilter = filterPodvrsta.value;
-        if (podFilter) filtered = filtered.filter(row => row.podvrsta === podFilter);
-
-        const search = searchInput.value.trim().toLowerCase();
-        if (search) {
-          filtered = filtered.filter(row => {
-            const sifra = (row.awtSifra || '').toLowerCase();
-            const artikl = (row.artikl || '').toLowerCase();
-            const ean = (row.ean || '').toLowerCase();
-            const vrsta = (row.vrsta || '').toLowerCase();
-            const podvrsta = (row.podvrsta || '').toLowerCase();
-            return sifra.includes(search) || artikl.includes(search) || ean.includes(search) ||
-              vrsta.includes(search) || podvrsta.includes(search);
-          });
-        }
-
-        filtered.sort((a, b) => (a.vrsta || '').localeCompare(b.vrsta || 'hr') || (a.podvrsta || '').localeCompare(b
-          .podvrsta || 'hr'));
-        return filtered;
+        if (loc && !locationSet.has(loc)) { const m = Array.from(locationSet).find(l => l.toLowerCase() === loc.toLowerCase()); if (m) { loc = m; locationInput.value = m; } else loc = ''; }
+        if (!loc || !fullData.length) return [];
+        const all = dataByLocation.get(loc) || [];
+        const v = filterVrsta.value, p = filterPodvrsta.value, s = searchInput.value.trim().toLowerCase();
+        if (!v && !p && !s) return all;
+        return all.filter(row => {
+          if (v && row.vrsta !== v) return false;
+          if (p && row.podvrsta !== p) return false;
+          if (s) return (row.awtSifra||'').toLowerCase().includes(s) || (row.artikl||'').toLowerCase().includes(s) || (row.ean||'').toLowerCase().includes(s) || (row.vrsta||'').toLowerCase().includes(s) || (row.podvrsta||'').toLowerCase().includes(s);
+          return true;
+        });
       }
-
-      // --- FUNKCIJA ZA DVOKLIK NA ARTIKAL ---
       function handleArticleDoubleClick(rowData) {
-        let searchValue = '';
-        
-        if (rowData.awtSifra) {
-          searchValue = rowData.awtSifra;
-        } else if (rowData.artikl) {
-          searchValue = rowData.artikl;
-        } else if (rowData.ean) {
-          searchValue = rowData.ean;
-        }
-        
-        if (searchValue) {
-          searchInput.value = searchValue;
-          searchInput.focus();
-          searchInput.setSelectionRange(searchValue.length, searchValue.length);
-          render();
-          
-          importStatus.textContent = `🔍 Pretraga: "${searchValue}"`;
-          importStatus.className = 'import-status success';
-          setTimeout(() => { 
-            importStatus.className = 'import-status';
-            importStatus.textContent = '';
-          }, 2000);
-        }
+        const v = rowData.awtSifra || rowData.artikl || rowData.ean || '';
+        if (v) { searchInput.value = v; searchInput.focus(); currentPage = 0; render(); importStatus.textContent = `🔍 Pretraga: "${v}"`; importStatus.className = 'import-status success'; setTimeout(() => { importStatus.className = 'import-status'; importStatus.textContent = ''; }, 2000); }
       }
-
-      // --- Render funkcija s dodanim dvoklikom ---
       function render() {
-        const filtered = getFilteredData();
+        currentFilteredData = getFilteredData();
         const loc = locationInput.value.trim();
         updateAddressDisplay(loc && locationSet.has(loc) ? loc : '');
         updateLocationCountBadge();
-
-        const count = filtered.length;
-        itemCount.innerHTML = `${count} linija${fullData.length ? ` (od ${fullData.length})` : ''}`;
-
-        if (!fullData.length) {
-          const msg = '📂 Uvezite Excel datoteku';
-          cardsContainer.innerHTML = `<div class="empty-state">${msg}</div>`;
-          tableBody.innerHTML = `<tr><td colspan="5" class="empty-state">${msg}</td></tr>`;
-          return;
-        }
-
-        if (!loc || !locationSet.has(loc)) {
-          const msg = '🔍 Odaberite lokaciju';
-          cardsContainer.innerHTML = `<div class="empty-state">${msg}</div>`;
-          tableBody.innerHTML = `<tr><td colspan="5" class="empty-state">${msg}</td></tr>`;
-          return;
-        }
-
-        if (!filtered.length) {
-          cardsContainer.innerHTML = `<div class="empty-state">🔎 Nema artikala za odabrane filtere</div>`;
-          tableBody.innerHTML = `<tr><td colspan="5" class="empty-state">🔎 Nema artikala za odabrane filtere</td></tr>`;
-          return;
-        }
-
+        itemCount.innerHTML = `${currentFilteredData.length} linija${fullData.length ? ` (od ${fullData.length})` : ''}`;
+        if (!fullData.length) { cardsContainer.innerHTML = '<div class="empty-state">📂 Uvezite Excel datoteku</div>'; tableBody.innerHTML = '<tr><td colspan="5" class="empty-state">📂 Uvezite Excel</td></tr>'; paginationControls.style.display = 'none'; return; }
+        if (!loc || !locationSet.has(loc)) { cardsContainer.innerHTML = '<div class="empty-state">🔍 Odaberite lokaciju</div>'; tableBody.innerHTML = '<tr><td colspan="5" class="empty-state">🔍 Odaberite lokaciju</td></tr>'; paginationControls.style.display = 'none'; return; }
+        if (!currentFilteredData.length) { cardsContainer.innerHTML = '<div class="empty-state">🔎 Nema artikala</div>'; tableBody.innerHTML = '<tr><td colspan="5" class="empty-state">🔎 Nema artikala</td></tr>'; paginationControls.style.display = 'none'; return; }
+        const total = Math.ceil(currentFilteredData.length / itemsPerPage);
+        if (currentPage >= total) currentPage = total - 1;
+        if (currentPage < 0) currentPage = 0;
+        const start = currentPage * itemsPerPage;
+        const pageData = currentFilteredData.slice(start, start + itemsPerPage);
+        paginationControls.style.display = 'flex';
+        pageInfo.textContent = `${currentPage + 1} / ${total}`;
+        prevPageBtn.disabled = currentPage === 0;
+        nextPageBtn.disabled = currentPage === total - 1;
         if (currentView === 'cards') {
-          cardsContainer.style.display = 'block';
-          tableContainer.style.display = 'none';
-          cardsContainer.innerHTML = filtered.map(row => `
+          cardsContainer.style.display = 'block'; tableContainer.style.display = 'none';
+          cardsContainer.innerHTML = pageData.map(row => `
               <div class="item-card" data-sifra="${row.awtSifra || ''}" data-artikl="${row.artikl || ''}" data-ean="${row.ean || ''}">
                 <span class="card-label">Šifra</span>
-                <span class="card-value sifra">
-                  ${row.awtSifra || '-'}
-                  ${row.katArt ? `<span class="kat-art-badge">${row.katArt}</span>` : ''}
-                </span>
+                <span class="card-value sifra">${row.awtSifra || '-'} ${row.katArt ? `<span class="kat-art-badge">${row.katArt}</span>` : ''}</span>
                 <span class="card-label">Artikl</span><span class="card-value">${row.artikl || '-'}</span>
                 <span class="card-label">EAN</span><span class="card-value">${row.ean || '-'}</span>
                 <span class="card-label">Kat.</span>
-                <span class="card-value">
-                  <span class="card-tags">
-                    ${row.vrsta ? `<span class="badge-vrsta">${row.vrsta}</span>` : ''}
-                    ${row.podvrsta ? `<span class="badge-podvrsta">${row.podvrsta}</span>` : ''}
-                  </span>
-                </span>
-              </div>
-            `).join('');
-
-          cardsContainer.querySelectorAll('.item-card').forEach(card => {
-            card.addEventListener('dblclick', function(e) {
-              const rowData = {
-                awtSifra: this.dataset.sifra,
-                artikl: this.dataset.artikl,
-                ean: this.dataset.ean
-              };
-              handleArticleDoubleClick(rowData);
-            });
-          });
-
+                <span class="card-value"><span class="card-tags">${row.vrsta ? `<span class="badge-vrsta">${row.vrsta}</span>` : ''} ${row.podvrsta ? `<span class="badge-podvrsta">${row.podvrsta}</span>` : ''}</span></span>
+              </div>`).join('');
+          cardsContainer.querySelectorAll('.item-card').forEach(card => card.addEventListener('dblclick', function() { handleArticleDoubleClick({ awtSifra: this.dataset.sifra, artikl: this.dataset.artikl, ean: this.dataset.ean }); }));
         } else {
-          cardsContainer.style.display = 'none';
-          tableContainer.style.display = 'block';
-          tableBody.innerHTML = filtered.map(row => `<tr class="table-row-clickable" 
-                data-sifra="${row.awtSifra || ''}" 
-                data-artikl="${row.artikl || ''}" 
-                data-ean="${row.ean || ''}">
-              <td><strong>${row.awtSifra || ''}</strong></td>
-              <td>${row.artikl || ''}</td>
-              <td>${row.ean || ''}</td>
-              <td>${row.vrsta ? `<span class="table-badge-vrsta">${row.vrsta}</span>` : ''}</td>
-              <td>${row.podvrsta ? `<span class="table-badge-podvrsta">${row.podvrsta}</span>` : ''}</td>
+          cardsContainer.style.display = 'none'; tableContainer.style.display = 'block';
+          tableBody.innerHTML = pageData.map(row => `
+            <tr class="table-row-clickable" data-sifra="${row.awtSifra || ''}" data-artikl="${row.artikl || ''}" data-ean="${row.ean || ''}">
+              <td><strong>${row.awtSifra || ''}</strong></td><td>${row.artikl || ''}</td><td>${row.ean || ''}</td>
+              <td>${row.vrsta || ''}</td><td>${row.podvrsta || ''}</td>
             </tr>`).join('');
-
-          tableBody.querySelectorAll('.table-row-clickable').forEach(row => {
-            row.addEventListener('dblclick', function(e) {
-              const rowData = {
-                awtSifra: this.dataset.sifra,
-                artikl: this.dataset.artikl,
-                ean: this.dataset.ean
-              };
-              handleArticleDoubleClick(rowData);
-            });
-          });
+          tableBody.querySelectorAll('.table-row-clickable').forEach(row => row.addEventListener('dblclick', function() { handleArticleDoubleClick({ awtSifra: this.dataset.sifra, artikl: this.dataset.artikl, ean: this.dataset.ean }); }));
         }
       }
 
-      // --- Location suggestions ---
-      function showSuggestions(query) {
-        if (!query || query.length < 1 || !locationSet.size) {
-          suggestionsContainer.classList.remove('show');
-          return;
-        }
+      if (toolsCollapsed) { importTools.classList.add('collapsed'); collapseToggle.textContent = '📦'; }
+      else collapseToggle.textContent = '📂';
+      collapseToggle.addEventListener('click', () => { toolsCollapsed = !toolsCollapsed; importTools.classList.toggle('collapsed', toolsCollapsed); collapseToggle.textContent = toolsCollapsed ? '📦' : '📂'; localStorage.setItem('asortimanToolsCollapsed', toolsCollapsed); });
+      let darkTheme = localStorage.getItem('asortimanTheme') === 'dark';
+      if (darkTheme) { document.documentElement.setAttribute('data-theme', 'dark'); themeToggle.textContent = '☀️'; }
+      themeToggle.addEventListener('click', () => { darkTheme = !darkTheme; document.documentElement.setAttribute('data-theme', darkTheme ? 'dark' : ''); localStorage.setItem('asortimanTheme', darkTheme ? 'dark' : 'light'); themeToggle.textContent = darkTheme ? '☀️' : '🌙'; });
 
-        const matches = Array.from(locationSet)
-          .filter(l => l.toLowerCase().includes(query.toLowerCase()))
-          .sort((a, b) => a.localeCompare(b, 'hr'))
-          .slice(0, 15);
-
-        if (!matches.length) {
-          suggestionsContainer.classList.remove('show');
-          return;
-        }
-
-        suggestionsContainer.innerHTML = matches.map((loc, index) => `
-            <div class="suggestion-item" data-index="${index}" data-location="${loc}">
-              <span>${loc}</span>
-              ${locationMap.has(loc) ? `<span class="suggestion-grad">${locationMap.get(loc).grad || ''}</span>` : ''}
-            </div>
-          `).join('');
-
-        suggestionsContainer.classList.add('show');
-        selectedSuggestionIndex = -1;
+      function showSuggestions(q) {
+        if (!q || !locationSet.size) { suggestionsContainer.classList.remove('show'); return; }
+        const m = Array.from(locationSet).filter(l => l.toLowerCase().includes(q.toLowerCase())).sort().slice(0, 15);
+        if (!m.length) { suggestionsContainer.classList.remove('show'); return; }
+        suggestionsContainer.innerHTML = m.map((loc, i) => { const info = locationMap.get(loc); return `<div class="suggestion-item" data-index="${i}" data-location="${loc}"><span>${loc}</span><span class="suggestion-grad">${info ? info.grad : ''} (${locationArticleCount.get(loc) || 0} art.)</span></div>`; }).join('');
+        suggestionsContainer.classList.add('show'); selectedSuggestionIndex = -1;
       }
-
-      function hideSuggestions() {
-        suggestionsContainer.classList.remove('show');
-      }
-
-      function selectLocation(loc) {
-        locationInput.value = loc;
-        localStorage.setItem('asortimanSelectedLocation', loc);
-        hideSuggestions();
-        render();
-      }
-
-      // --- Location input events ---
-      locationInput.addEventListener('input', function(e) {
-        const val = this.value;
-
-        clearTimeout(locationInputTimeout);
-        locationInputTimeout = setTimeout(() => {
-          if (val.length > 0) {
-            showSuggestions(val);
-          } else {
-            hideSuggestions();
-          }
-          if (val === '') {
-            localStorage.removeItem('asortimanSelectedLocation');
-            render();
-          }
-        }, 300);
-      });
-
+      function hideSuggestions() { suggestionsContainer.classList.remove('show'); }
+      function selectLocation(loc) { locationInput.value = loc; localStorage.setItem('asortimanSelectedLocation', loc); hideSuggestions(); currentPage = 0; filterVrsta.value = ''; filterPodvrsta.value = ''; render(); }
+      locationInput.addEventListener('input', function() { const v = this.value; clearTimeout(locationInputTimeout); locationInputTimeout = setTimeout(() => { if (v.length > 0) showSuggestions(v); else hideSuggestions(); if (v === '') { localStorage.removeItem('asortimanSelectedLocation'); render(); } }, 200); });
       locationInput.addEventListener('keydown', function(e) {
         const items = suggestionsContainer.querySelectorAll('.suggestion-item');
-
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          if (items.length) {
-            selectedSuggestionIndex = Math.min(selectedSuggestionIndex + 1, items.length - 1);
-            highlightSuggestion(items);
-          }
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          if (items.length) {
-            selectedSuggestionIndex = Math.max(selectedSuggestionIndex - 1, 0);
-            highlightSuggestion(items);
-          }
-        } else if (e.key === 'Enter') {
-          if (selectedSuggestionIndex >= 0 && items.length) {
-            e.preventDefault();
-            const loc = items[selectedSuggestionIndex].dataset.location;
-            if (loc) selectLocation(loc);
-          } else {
-            const val = this.value.trim();
-            if (val && locationSet.has(val)) {
-              selectLocation(val);
-            } else {
-              const match = Array.from(locationSet).find(l => l.toLowerCase() === val.toLowerCase());
-              if (match) selectLocation(match);
-            }
-          }
-        } else if (e.key === 'Escape') {
-          hideSuggestions();
-        }
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (items.length) { selectedSuggestionIndex = Math.min(selectedSuggestionIndex + 1, items.length - 1); items.forEach((el, i) => el.classList.toggle('active', i === selectedSuggestionIndex)); } }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (items.length) { selectedSuggestionIndex = Math.max(selectedSuggestionIndex - 1, 0); items.forEach((el, i) => el.classList.toggle('active', i === selectedSuggestionIndex)); } }
+        else if (e.key === 'Enter') { if (selectedSuggestionIndex >= 0 && items.length) { e.preventDefault(); selectLocation(items[selectedSuggestionIndex].dataset.location); } else { const v = this.value.trim(); if (v && locationSet.has(v)) selectLocation(v); else { const m = Array.from(locationSet).find(l => l.toLowerCase() === v.toLowerCase()); if (m) selectLocation(m); } } }
+        else if (e.key === 'Escape') hideSuggestions();
+      });
+      locationInput.addEventListener('blur', function() { setTimeout(hideSuggestions, 200); const v = this.value.trim(); if (v && locationSet.has(v)) { localStorage.setItem('asortimanSelectedLocation', v); render(); } });
+      suggestionsContainer.addEventListener('click', function(e) { const it = e.target.closest('.suggestion-item'); if (it) selectLocation(it.dataset.location); });
+      prevPageBtn.addEventListener('click', () => { if (currentPage > 0) { currentPage--; render(); } });
+      nextPageBtn.addEventListener('click', () => { currentPage++; render(); });
+      viewCardsBtn.addEventListener('click', () => { currentView = 'cards'; viewCardsBtn.className = 'active'; viewTableBtn.className = ''; render(); });
+      viewTableBtn.addEventListener('click', () => { currentView = 'table'; viewTableBtn.className = 'active'; viewCardsBtn.className = ''; render(); });
+      filterVrsta.addEventListener('change', () => { updatePodvrstaFilterForLocation(currentLoc); currentPage = 0; render(); });
+      filterPodvrsta.addEventListener('change', () => { currentPage = 0; render(); });
+      searchInput.addEventListener('input', () => { clearTimeout(searchTimeout); searchTimeout = setTimeout(() => { currentPage = 0; render(); }, 250); });
+      resetBtn.addEventListener('click', () => { filterVrsta.value = ''; filterPodvrsta.value = ''; searchInput.value = ''; currentPage = 0; if (currentLoc) populateFiltersForLocation(currentLoc); render(); });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.loc-selector')) hideSuggestions(); });
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'f') { e.preventDefault(); searchInput.focus(); searchInput.select(); }
+        else if (e.key === 'Escape' && document.activeElement === searchInput) { searchInput.value = ''; currentPage = 0; render(); }
       });
 
-      locationInput.addEventListener('blur', function() {
-        setTimeout(() => hideSuggestions(), 200);
-
-        const val = this.value.trim();
-        if (val && locationSet.has(val)) {
-          localStorage.setItem('asortimanSelectedLocation', val);
-          render();
-        } else if (val) {
-          const match = Array.from(locationSet).find(l => l.toLowerCase() === val.toLowerCase());
-          if (match) { this.value = match;
-            localStorage.setItem('asortimanSelectedLocation', match);
-            render(); } else if (!val) { localStorage.removeItem('asortimanSelectedLocation');
-            render(); }
-        }
-      });
-
-      function highlightSuggestion(items) {
-        items.forEach((el, idx) => {
-          el.classList.toggle('active', idx === selectedSuggestionIndex);
-        });
-        if (selectedSuggestionIndex >= 0 && items[selectedSuggestionIndex]) {
-          items[selectedSuggestionIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }
-      }
-
-      suggestionsContainer.addEventListener('click', function(e) {
-        const item = e.target.closest('.suggestion-item');
-        if (item) {
-          const loc = item.dataset.location;
-          if (loc) selectLocation(loc);
-        }
-      });
-
-      // --- View toggle ---
-      viewCardsBtn.addEventListener('click', () => { currentView = 'cards';
-        viewCardsBtn.className = 'active';
-        viewTableBtn.className = '';
-        render(); });
-      viewTableBtn.addEventListener('click', () => { currentView = 'table';
-        viewTableBtn.className = 'active';
-        viewCardsBtn.className = '';
-        render(); });
-
-      // --- EXPORT FUNKCIJE ---
-      
+      // ===== EXPORT FILTRIRANO =====
       function exportFilteredArticles() {
-        const filtered = getFilteredData();
-        if (!filtered.length) { 
-          alert('Nema podataka za export. Provjerite filtere.'); 
-          return; 
-        }
-
+        if (!currentFilteredData.length) { alert('Nema podataka.'); return; }
         const loc = locationInput.value.trim();
-        const data = filtered.map(row => ({
-          'Šifra': row.awtSifra || '',
-          'Artikl': row.artikl || '',
-          'EAN': row.ean || '',
-          'Vrsta': row.vrsta || '',
-          'Podvrsta': row.podvrsta || '',
-          'Kategorija': row.katArt || '',
-          'Lokacija': row.lokacija || '',
-          'Kupac': row.kupac || ''
-        }));
-
+        const data = currentFilteredData.map(row => ({ 'Šifra': row.awtSifra || '', 'Artikl': row.artikl || '', 'EAN': row.ean || '', 'Vrsta': row.vrsta || '', 'Podvrsta': row.podvrsta || '', 'Kategorija': row.katArt || '', 'Lokacija': row.lokacija || '', 'Kupac': row.kupac || '' }));
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.json_to_sheet(data);
-
-        const colWidths = [
-          { wch: 15 }, { wch: 35 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 25 }, { wch: 20 }
-        ];
-        ws['!cols'] = colWidths;
-
+        ws['!cols'] = [{ wch: 15 }, { wch: 35 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 25 }, { wch: 20 }];
         XLSX.utils.book_append_sheet(wb, ws, 'Prikaz');
-
         const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const blob = new Blob([wbout], { type: 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `asortiman_prikaz_${loc}_${new Date().toISOString().slice(0,10)}.xlsx`;
-        a.click();
-        URL.revokeObjectURL(url);
-        
-        importStatus.textContent = `📊 Exportano ${filtered.length} artikala (prikaz)`;
-        importStatus.className = 'import-status success';
-        setTimeout(() => { importStatus.className = 'import-status'; }, 3000);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([wbout], { type: 'application/octet-stream' }));
+        a.download = `asortiman_prikaz_${loc}_${new Date().toISOString().slice(0,10)}.xlsx`; a.click();
       }
 
-                  function exportCustomerLocations() {
+      // ===== EXPORT CIJELE BAZE ZA GITHUB (TOČAN REDOSLIJED) =====
+      async function exportFullDatabaseForGithub() {
+        if (!fullData.length) { alert('Nema podataka za export.'); return; }
+
+        const estimatedMB = (fullData.length * 150 / 1024 / 1024).toFixed(1);
+        const proceed = confirm(
+          `🌐 EXPORT CIJELE BAZE ZA GITHUB\n\n` +
+          `Zapisa: ${fullData.length.toLocaleString('hr-HR')}\n` +
+          `Lokacija: ${locationSet.size}\n` +
+          `Kupaca: ${uniqueCustomersList.length}\n\n` +
+          `Procjena veličine: ~${estimatedMB} MB\n` +
+          `Generiranje može potrajati 10-30 sekundi.\n\n` +
+          `Nastaviti?`
+        );
+        if (!proceed) return;
+
+        try {
+          await showLoading(`Generiram Excel (${fullData.length.toLocaleString('hr-HR')} zapisa)...`);
+
+          // Mapiramo polja TOČNO onim redoslijedom i nazivima kao u tvom originalnom Excelu
+          const data = fullData.map(row => ({
+            'LOKACIJA': row.lokacija || '',
+            'ADRESA': row.adresa || '',
+            'GRAD': row.grad || '',
+            'KAT.': row.katLokacije || '',
+            'AWT ŠIFRA': row.awtSifra || '',
+            'ARTIKL': row.artikl || '',
+            'EAN': row.ean || '',
+            'VRSTA': row.vrsta || '',
+            'PODVRSTA': row.podvrsta || '',
+            'KAT.ART': row.katArt || '',
+            'kupac': row.kupac || ''
+          }));
+
+          const wb = XLSX.utils.book_new();
+          const ws = XLSX.utils.json_to_sheet(data);
+          ws['!cols'] = [
+            { wch: 25 },   // LOKACIJA
+            { wch: 30 },   // ADRESA
+            { wch: 20 },   // GRAD
+            { wch: 15 },   // KAT.
+            { wch: 15 },   // AWT ŠIFRA
+            { wch: 40 },   // ARTIKL
+            { wch: 18 },   // EAN
+            { wch: 20 },   // VRSTA
+            { wch: 20 },   // PODVRSTA
+            { wch: 15 },   // KAT.ART
+            { wch: 25 }    // kupac
+          ];
+          
+          ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+          XLSX.utils.book_append_sheet(wb, ws, 'Asortiman');
+
+          const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true });
+          const blob = new Blob([wbout], { type: 'application/octet-stream' });
+          const actualMB = (blob.size / 1024 / 1024).toFixed(1);
+
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'ASORTIMAN ZA IMPORT.xlsx';
+          a.click();
+
+          setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+
+          hideLoading();
+          importStatus.textContent = `✅ Exportano ${fullData.length.toLocaleString('hr-HR')} zapisa (~${actualMB} MB)`;
+          importStatus.className = 'import-status success';
+
+          setTimeout(() => {
+            alert(
+              `✅ DATOTEKA SPREMNA!\n\n` +
+              `Datoteka: ASORTIMAN ZA IMPORT.xlsx\n` +
+              `Zapisa: ${fullData.length.toLocaleString('hr-HR')}\n` +
+              `Veličina: ~${actualMB} MB\n\n` +
+              `KAKO UPLOADATI NA GITHUB:\n\n` +
+              `1. Idi na github.com/zoranbjelajac1-debug/PODACI_IMPORT\n` +
+              `2. Klikni "Add file" → "Upload files"\n` +
+              `3. Povuci novu datoteku preko postojeće (GitHub će je zamijeniti)\n` +
+              `4. Klikni "Commit changes"\n\n` +
+              `Nakon toga gumb "Preuzmi" vuče tvoje najnovije podatke.`
+            );
+          }, 300);
+
+        } catch (err) {
+          hideLoading();
+          console.error(err);
+          alert('❌ Greška pri exportu: ' + (err.message || err));
+          importStatus.textContent = '❌ Greška pri exportu';
+          importStatus.className = 'import-status error';
+        }
+      }
+
+      function exportCustomerLocations() {
         const loc = locationInput.value.trim();
-        if (!loc || !locationSet.has(loc)) {
-          alert('Najprije odaberite lokaciju da bi se odredio kupac.');
-          return;
+        if (!loc || !locationSet.has(loc)) { alert('Odaberite lokaciju.'); return; }
+        const li = locationMap.get(loc);
+        if (!li || !li.kupac) { alert('Nema kupca.'); return; }
+        const k = li.kupac;
+        const rows = dataByCustomer.get(k) || [];
+        const uq = new Set();
+        for (const row of rows) {
+          if (filterVrsta.value && row.vrsta !== filterVrsta.value) continue;
+          if (filterPodvrsta.value && row.podvrsta !== filterPodvrsta.value) continue;
+          if (searchInput.value.trim()) { const s = searchInput.value.trim().toLowerCase(); if (!((row.awtSifra||'').toLowerCase().includes(s) || (row.artikl||'').toLowerCase().includes(s) || (row.ean||'').toLowerCase().includes(s))) continue; }
+          if (row.awtSifra) uq.add(row.awtSifra);
         }
-        
-        const locInfo = locationMap.get(loc);
-        if (!locInfo || !locInfo.kupac) {
-          alert('Za odabranu lokaciju nije definiran kupac.');
-          return;
-        }
-        
-        const customerName = locInfo.kupac;
-        
-        const filteredByCriteria = getFilteredByCriteria();
-        
-        if (!filteredByCriteria.length) { 
-          alert('Nema artikala za odabrane filtere (vrsta, podvrsta, pretraga).'); 
-          return; 
-        }
-
-        const uniqueSifre = new Set();
-        filteredByCriteria.forEach(row => {
-          if (row.awtSifra) uniqueSifre.add(row.awtSifra);
-        });
-
-        if (uniqueSifre.size === 0) {
-          alert('Nema šifri u filtriranim podacima.');
-          return;
-        }
-
-        const allMatchingArticles = [];
-        uniqueSifre.forEach(sifra => {
-          const matches = fullData.filter(row => row.awtSifra === sifra && row.kupac === customerName);
-          matches.forEach(row => {
-            allMatchingArticles.push(row);
+        if (!uq.size) { alert('Nema artikala.'); return; }
+        const matching = rows.filter(r => uq.has(r.awtSifra));
+        const groups = new Map();
+        matching.forEach(row => { if (!groups.has(row.lokacija)) { const i = locationMap.get(row.lokacija) || { adresa: '', grad: '', kupac: '' }; groups.set(row.lokacija, { adresa: i.adresa || '', grad: i.grad || '', kupac: i.kupac || '', artikli: [] }); } groups.get(row.lokacija).artikli.push(row); });
+        const exp = [];
+        Array.from(groups.keys()).sort().forEach(lokacija => {
+          const g = groups.get(lokacija);
+          const ld = locationMap.get(lokacija) || {};
+          const kl = ld.katLokacije ? (Array.isArray(ld.katLokacije) ? [...new Set(ld.katLokacije)].join(', ') : ld.katLokacije) : '';
+          g.artikli.sort((a, b) => (a.awtSifra || '').localeCompare(b.awtSifra || '')).forEach(row => {
+            exp.push({ 'LOKACIJA': lokacija, 'ADRESA': g.adresa, 'GRAD': g.grad, 'KATEGORIJA LOKACIJE': row.katLokacije || kl || '', 'AWT ŠIFRA': row.awtSifra || '', 'ARTIKL': row.artikl || '', 'EAN': row.ean || '', 'VRSTA': row.vrsta || '', 'PODVRSTA': row.podvrsta || '', 'KATEGORIJA ARTIKLA': row.katArt || '', 'KUPAC': g.kupac || '' });
           });
         });
-
-        if (!allMatchingArticles.length) {
-          alert(`Nema artikala za kupca "${customerName}" na drugim lokacijama.`);
-          return;
-        }
-
-        const locationGroups = new Map();
-        allMatchingArticles.forEach(row => {
-          const lokacija = row.lokacija;
-          if (!locationGroups.has(lokacija)) {
-            const locInfo2 = locationMap.get(lokacija) || { adresa: '', grad: '', kupac: '' };
-            locationGroups.set(lokacija, {
-              adresa: locInfo2.adresa || '',
-              grad: locInfo2.grad || '',
-              kupac: locInfo2.kupac || '',
-              artikli: []
-            });
-          }
-          locationGroups.get(lokacija).artikli.push(row);
-        });
-
-        const exportData = [];
-        const sortedLocations = Array.from(locationGroups.keys()).sort((a, b) => a.localeCompare(b, 'hr'));
-        
-        sortedLocations.forEach(lokacija => {
-          const group = locationGroups.get(lokacija);
-          
-          // Dohvati kategoriju lokacije iz locationMap (kao string)
-          const locData = locationMap.get(lokacija) || {};
-          let katLokString = '';
-          if (locData.katLokacije) {
-            if (Array.isArray(locData.katLokacije) && locData.katLokacije.length > 0) {
-              katLokString = [...new Set(locData.katLokacije)].join(', ');
-            } else if (typeof locData.katLokacije === 'string') {
-              katLokString = locData.katLokacije;
-            }
-          }
-          
-          group.artikli.sort((a, b) => (a.awtSifra || '').localeCompare(b.awtSifra || '', 'hr'));
-          
-          group.artikli.forEach(row => {
-            exportData.push({
-              'LOKACIJA': lokacija,
-              'ADRESA': group.adresa || '',
-              'GRAD': group.grad || '',
-              'KATEGORIJA LOKACIJE': row.katLokacije || katLokString || '',
-              'AWT ŠIFRA': row.awtSifra || '',
-              'ARTIKL': row.artikl || '',
-              'EAN': row.ean || '',
-              'VRSTA': row.vrsta || '',
-              'PODVRSTA': row.podvrsta || '',
-              'KATEGORIJA ARTIKLA': row.katArt || '',
-              'KUPAC': group.kupac || ''  // ✅ DODANO: naziv kupca na krajnjoj desnoj koloni
-            });
-          });
-        });
-
-        if (!exportData.length) {
-          alert('Nema podataka za export.');
-          return;
-        }
-
         const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.json_to_sheet(exportData);
-
-        // Širine stupaca prilagođene novom rasporedu (11 stupaca)
-        const colWidths = [
-          { wch: 25 }, // LOKACIJA
-          { wch: 30 }, // ADRESA
-          { wch: 20 }, // GRAD
-          { wch: 20 }, // KATEGORIJA LOKACIJE
-          { wch: 15 }, // AWT ŠIFRA
-          { wch: 35 }, // ARTIKL
-          { wch: 18 }, // EAN
-          { wch: 20 }, // VRSTA
-          { wch: 20 }, // PODVRSTA
-          { wch: 15 }, // KATEGORIJA ARTIKLA
-          { wch: 25 }  // KUPAC (novo)
-        ];
-        ws['!cols'] = colWidths;
-
+        const ws = XLSX.utils.json_to_sheet(exp);
+        ws['!cols'] = [{ wch: 25 }, { wch: 30 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 35 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 25 }];
         XLSX.utils.book_append_sheet(wb, ws, 'Lokacije');
-
         const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const blob = new Blob([wbout], { type: 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        
-        const locCount = locationGroups.size;
-        const safeCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '_');
-        const fileName = `asortiman_kupac_${safeCustomerName}_${locCount}lok_${new Date().toISOString().slice(0,10)}.xlsx`;
-        a.download = fileName;
-        a.click();
-        URL.revokeObjectURL(url);
-        
-        const searchTerm = searchInput.value.trim();
-        const vrstaFilter = filterVrsta.value || 'sve';
-        const podFilter = filterPodvrsta.value || 'sve';
-        let filterInfo = `Vrsta: ${vrstaFilter}, Podvrsta: ${podFilter}`;
-        if (searchTerm) filterInfo += `, Pretraga: "${searchTerm}"`;
-        
-        importStatus.textContent = `📊 Exportano ${exportData.length} artikala (${uniqueSifre.size} šifri) na ${locationGroups.size} lokacija kupca "${customerName}" (filteri: ${filterInfo})`;
-        importStatus.className = 'import-status success';
-        setTimeout(() => { importStatus.className = 'import-status'; }, 5000);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([wbout], { type: 'application/octet-stream' }));
+        a.download = `asortiman_kupac_${k.replace(/[^a-zA-Z0-9]/g, '_')}_${groups.size}lok_${new Date().toISOString().slice(0,10)}.xlsx`; a.click();
       }
-      // --- NOVO: Export CIJELOG asortimana kupca (bez filtera), grupiran po artiklu ---
       function exportCustomerFullAssortment() {
         const loc = locationInput.value.trim();
-        if (!loc || !locationSet.has(loc)) {
-          alert('Najprije odaberite lokaciju da bi se odredio kupac.');
-          return;
+        if (!loc || !locationSet.has(loc)) { alert('Odaberite lokaciju.'); return; }
+        const li = locationMap.get(loc);
+        if (!li || !li.kupac) { alert('Nema kupca.'); return; }
+        const k = li.kupac;
+        const rows = dataByCustomer.get(k) || [];
+        if (!rows.length) { alert('Nema artikala.'); return; }
+        const m = new Map();
+        for (const row of rows) {
+          const key = row.awtSifra ? `S:${row.awtSifra}` : `A:${row.artikl}|E:${row.ean}`;
+          if (!m.has(key)) m.set(key, { awtSifra: row.awtSifra || '', artikl: row.artikl || '', ean: row.ean || '', vrsta: row.vrsta || '', podvrsta: row.podvrsta || '', katArt: row.katArt || '', lokacije: new Set() });
+          if (row.lokacija) m.get(key).lokacije.add(row.lokacija);
         }
-
-        const locInfo = locationMap.get(loc);
-        if (!locInfo || !locInfo.kupac) {
-          alert('Za odabranu lokaciju nije definiran kupac.');
-          return;
-        }
-
-        const customerName = locInfo.kupac;
-
-        // Uzmi SVE retke tog kupca (kroz sve njegove lokacije) — bez filtera i pretrage
-        const customerData = fullData.filter(row => row.kupac === customerName);
-
-        if (!customerData.length) {
-          alert(`Nema artikala za kupca "${customerName}".`);
-          return;
-        }
-
-        // Grupiranje po artiklu (ključ: šifra, fallback: naziv+EAN)
-        const articleMap = new Map();
-
-        for (const row of customerData) {
-          const sifra = row.awtSifra || '';
-          const artikl = row.artikl || '';
-          const ean = row.ean || '';
-          const key = sifra ? `S:${sifra}` : `A:${artikl}|E:${ean}`;
-
-          if (!articleMap.has(key)) {
-            articleMap.set(key, {
-              awtSifra: sifra,
-              artikl: artikl,
-              ean: ean,
-              vrsta: row.vrsta || '',
-              podvrsta: row.podvrsta || '',
-              katArt: row.katArt || '',
-              lokacije: new Set()
-            });
-          }
-          if (row.lokacija) {
-            articleMap.get(key).lokacije.add(row.lokacija);
-          }
-        }
-
-        const data = Array.from(articleMap.values()).map(a => ({
-          'Šifra': a.awtSifra,
-          'Artikl': a.artikl,
-          'EAN': a.ean,
-          'Vrsta': a.vrsta,
-          'Podvrsta': a.podvrsta,
-          'Kategorija': a.katArt,
-          'Broj lokacija': a.lokacije.size
-        }));
-
-        // Sortiranje: Vrsta → Podvrsta → Artikl
-        data.sort((a, b) =>
-          (a['Vrsta'] || '').localeCompare(b['Vrsta'] || '', 'hr') ||
-          (a['Podvrsta'] || '').localeCompare(b['Podvrsta'] || '', 'hr') ||
-          (a['Artikl'] || '').localeCompare(b['Artikl'] || '', 'hr')
-        );
-
+        const data = Array.from(m.values()).map(a => ({ 'Šifra': a.awtSifra, 'Artikl': a.artikl, 'EAN': a.ean, 'Vrsta': a.vrsta, 'Podvrsta': a.podvrsta, 'Kategorija': a.katArt, 'Broj lokacija': a.lokacije.size }));
+        data.sort((a, b) => (a['Vrsta']||'').localeCompare(b['Vrsta']||'') || (a['Podvrsta']||'').localeCompare(b['Podvrsta']||'') || (a['Artikl']||'').localeCompare(b['Artikl']||''));
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.json_to_sheet(data);
-        ws['!cols'] = [
-          { wch: 15 }, // Šifra
-          { wch: 35 }, // Artikl
-          { wch: 18 }, // EAN
-          { wch: 20 }, // Vrsta
-          { wch: 20 }, // Podvrsta
-          { wch: 15 }, // Kategorija
-          { wch: 12 }  // Broj lokacija
-        ];
+        ws['!cols'] = [{ wch: 15 }, { wch: 35 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 15 }, { wch: 12 }];
         XLSX.utils.book_append_sheet(wb, ws, 'Asortiman kupca');
-
         const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const blob = new Blob([wbout], { type: 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-
-        const safeCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '_');
-        const totalLocations = new Set(customerData.map(r => r.lokacija)).size;
-        const fileName = `asortiman_kupac_${safeCustomerName}_${data.length}art_${totalLocations}lok_${new Date().toISOString().slice(0,10)}.xlsx`;
-        a.download = fileName;
-        a.click();
-        URL.revokeObjectURL(url);
-
-        importStatus.textContent = `🏬 Export kupca "${customerName}": ${data.length} artikala, ${totalLocations} lokacija`;
-        importStatus.className = 'import-status success';
-        setTimeout(() => { importStatus.className = 'import-status'; }, 5000);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([wbout], { type: 'application/octet-stream' }));
+        a.download = `asortiman_kupac_${k.replace(/[^a-zA-Z0-9]/g, '_')}_${data.length}art_${new Set(rows.map(r => r.lokacija)).size}lok_${new Date().toISOString().slice(0,10)}.xlsx`; a.click();
       }
-
       exportFilteredBtn.addEventListener('click', exportFilteredArticles);
       exportLocationsBtn.addEventListener('click', exportCustomerLocations);
       exportCustomerBtn.addEventListener('click', exportCustomerFullAssortment);
+      exportGithubBtn.addEventListener('click', exportFullDatabaseForGithub);
 
-      // --- Process Excel ---
-      async function processExcelData(workbook, sourceName = '') {
-        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const json = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-        if (!json || !json.length) {
-          importStatus.textContent = '❌ Excel datoteka je prazna';
-          importStatus.className = 'import-status error';
-          return false;
+      // === ADMIN ===
+      quickAddLocBtn.addEventListener('click', () => { if (!fullData.length) { alert('Nema podataka.'); return; } populateAdminDropdowns(); adminModal.classList.add('active'); });
+      adminToggleBtn.addEventListener('click', () => { if (!fullData.length) { alert('Nema podataka.'); return; } populateAdminDropdowns(); adminModal.classList.add('active'); });
+      closeAdminBtn.addEventListener('click', () => adminModal.classList.remove('active'));
+      adminModal.addEventListener('click', (e) => { if (e.target === adminModal) adminModal.classList.remove('active'); });
+
+      function resetArticleForm() {
+        adminSifraArt.value = ''; adminArtiklArt.value = ''; adminEanArt.value = ''; adminVrstaArt.value = ''; adminPodvrstaArt.value = ''; adminNewKatArt.value = ''; adminCopyFromArtSearch.value = '';
+        adminCopyFromArt.innerHTML = '<option value="">Odaberi artikl...</option>';
+        adminArticleStatus.textContent = '—'; adminArticleStatus.style.background = 'var(--accent-bg)'; adminArticleStatus.style.color = 'var(--accent)'; adminArtikliList.innerHTML = '';
+      }
+      function resetLocationForm() {
+        adminLokacija.value = ''; adminAdresaLoc.value = ''; adminGradLoc.value = ''; adminNewKatLok.value = ''; adminCopyFromLocSearch.value = '';
+        adminCopyFromLoc.innerHTML = '<option value="">Odaberi lokaciju za kopiranje...</option>';
+        adminLocationStatus.textContent = '—'; adminLocationStatus.style.background = 'var(--accent-bg)'; adminLocationStatus.style.color = 'var(--accent)'; adminLokacijeList.innerHTML = '';
+      }
+      function resetDeleteArticleForm() { adminKupacDelArt.value = ''; adminDelArtSearch.value = ''; adminDelArt.innerHTML = '<option value="">Odaberi artikl...</option>'; adminDelArtInfo.style.display = 'none'; }
+      function resetDeleteLocationForm() { adminKupacDelLoc.value = ''; adminDelLocSearch.value = ''; adminDelLoc.innerHTML = '<option value="">Odaberi lokaciju...</option>'; adminDelLocInfo.style.display = 'none'; }
+      function populateAdminDropdowns() {
+        const o = '<option value="">Odaberi kupca...</option>' + uniqueCustomersList.map(k => `<option value="${k}">${k}</option>`).join('');
+        adminKupacArt.innerHTML = o; adminKupacLoc.innerHTML = o; adminKupacDelArt.innerHTML = o; adminKupacDelLoc.innerHTML = o;
+        resetArticleForm(); resetLocationForm(); resetDeleteArticleForm(); resetDeleteLocationForm();
+      }
+      function populateAdminArticles(k, t = '') {
+        const rows = dataByCustomer.get(k) || [];
+        const m = new Map();
+        rows.forEach(r => { if (r.awtSifra && !m.has(r.awtSifra)) m.set(r.awtSifra, r); });
+        const term = t.toLowerCase();
+        let opts = '<option value="">Odaberi artikl...</option>'; let cnt = 0;
+        for (const [s, r] of m) {
+          const lbl = `${s} - ${r.artikl || '(bez naziva)'}${r.katArt ? ' | Kat: ' + r.katArt : ''}`;
+          if (!term || lbl.toLowerCase().includes(term)) { opts += `<option value="${s}">${lbl}</option>`; cnt++; if (cnt >= 500 && !term) break; }
         }
-
-        const headers = Object.keys(json[0]);
-
-        const findKey = (patterns) => {
-          for (const p of patterns) {
-            const found = headers.find(h => h.trim().toUpperCase() === p.toUpperCase());
-            if (found) return found;
-            const partial = headers.find(h => h.trim().toUpperCase().includes(p.toUpperCase()));
-            if (partial) return partial;
-          }
-          return null;
-        };
-
-        const keyLokacija = findKey(['LOKACIJA']);
-        const keyAdresa = findKey(['ADRESA']);
-        const keyGrad = findKey(['GRAD']);
-        const keyKupac = findKey(['KUPAC']);
-        const keyKatLokacije = findKey(['KAT.', 'KAT', 'KATEGORIJA', 'KAT LOKACIJE', 'KAT LOK']);
-        const keyKatArt = findKey(['KAT.ART', 'KAT ART', 'KATART', 'KAT ARTIKL']);
-        const keyAwtSifra = findKey(['AWT ŠIFRA', 'AWT SIFRA', 'ŠIFRA', 'SIFRA']);
-        const keyArtikl = findKey(['ARTIKL', 'NAZIV', 'OPIS']);
-        const keyEAN = findKey(['EAN', 'BARCODE', 'BAR KOD']);
-        const keyVrsta = findKey(['VRSTA', 'KATEGORIJA']);
-        const keyPodvrsta = findKey(['PODVRSTA', 'SUBKATEGORIJA']);
-
-        if (!keyLokacija || !keyAdresa || !keyGrad || !keyAwtSifra || !keyArtikl || !keyEAN) {
-          importStatus.textContent = '❌ Nedostaju stupci: LOKACIJA, ADRESA, GRAD, AWT ŠIFRA, ARTIKL, EAN';
-          importStatus.className = 'import-status error';
-          return false;
+        adminCopyFromArt.innerHTML = opts;
+      }
+      function populateAdminLocations(k, t = '') {
+        const rows = dataByCustomer.get(k) || [];
+        const locs = [...new Set(rows.map(r => r.lokacija))].sort();
+        const term = t.toLowerCase();
+        let opts = '<option value="">Odaberi lokaciju za kopiranje...</option>';
+        locs.forEach(loc => { const i = locationMap.get(loc); const ks = i && i.katLokacije && i.katLokacije.length ? ` | Kat: ${i.katLokacije.join(', ')}` : ''; const lbl = `${loc}${ks}`; if (!term || lbl.toLowerCase().includes(term)) opts += `<option value="${loc}">${lbl}</option>`; });
+        adminCopyFromLoc.innerHTML = opts;
+      }
+      function populateDelArticles(k, t = '') {
+        const rows = dataByCustomer.get(k) || [];
+        const m = new Map();
+        rows.forEach(r => { if (r.awtSifra && !m.has(r.awtSifra)) m.set(r.awtSifra, r); });
+        const term = t.toLowerCase();
+        let opts = '<option value="">Odaberi artikl...</option>'; let cnt = 0;
+        for (const [s, r] of m) {
+          const lbl = `${s} - ${r.artikl || '(bez naziva)'}${r.katArt ? ' | Kat: ' + r.katArt : ''}`;
+          if (!term || lbl.toLowerCase().includes(term)) { opts += `<option value="${s}">${lbl}</option>`; cnt++; if (cnt >= 500 && !term) break; }
         }
-
-        const newData = [];
-        const locSet = new Set();
-        const locMap = new Map();
-
-        for (const row of json) {
-          const lokacija = normalizeStr(row[keyLokacija]);
-          if (!lokacija) continue;
-
-          const adresa = normalizeStr(row[keyAdresa]);
-          const grad = normalizeStr(row[keyGrad]);
-          const kupac = keyKupac ? normalizeStr(row[keyKupac]) : '';
-          const katLokacijeRaw = keyKatLokacije ? normalizeStr(row[keyKatLokacije]) : '';
-
-          locSet.add(lokacija);
-
-          if (!locMap.has(lokacija)) {
-            locMap.set(lokacija, {
-              adresa,
-              grad,
-              kupac,
-              katLokacije: [],
-              katFrekvencija: {}
-            });
-          }
-
-          if (katLokacijeRaw) {
-            const katValues = katLokacijeRaw.split(',').map(s => s.trim()).filter(s => s);
-            const info = locMap.get(lokacija);
-            katValues.forEach(k => {
-              if (!info.katLokacije.includes(k)) {
-                info.katLokacije.push(k);
-              }
-              if (!info.katFrekvencija[k]) {
-                info.katFrekvencija[k] = 0;
-              }
-              info.katFrekvencija[k]++;
-            });
-          }
-
-          const awtSifra = normalizeStr(row[keyAwtSifra]);
-          const artikl = normalizeStr(row[keyArtikl]);
-          const ean = normalizeStr(row[keyEAN]);
-          const vrsta = keyVrsta ? normalizeStr(row[keyVrsta]) : '';
-          const podvrsta = keyPodvrsta ? normalizeStr(row[keyPodvrsta]) : '';
-          const katArt = keyKatArt ? normalizeStr(row[keyKatArt]) : '';
-
-          if (awtSifra || artikl || ean) {
-            newData.push({
-              lokacija,
-              adresa,
-              grad,
-              kupac,
-              katLokacije: katLokacijeRaw,
-              awtSifra,
-              artikl,
-              ean,
-              vrsta,
-              podvrsta,
-              katArt
-            });
-          }
-        }
-
-        if (!newData.length) {
-          importStatus.textContent = '❌ Nema valjanih podataka';
-          importStatus.className = 'import-status error';
-          return false;
-        }
-
-        for (const row of newData) {
-          const lokacija = row.lokacija;
-          if (locMap.has(lokacija)) {
-            const info = locMap.get(lokacija);
-            if (!Array.isArray(info.katLokacije)) {
-              info.katLokacije = [];
-            }
-            if (row.katLokacije && typeof row.katLokacije === 'string') {
-              const katValues = row.katLokacije.split(',').map(s => s.trim()).filter(s => s);
-              katValues.forEach(k => {
-                if (!info.katLokacije.includes(k)) {
-                  info.katLokacije.push(k);
-                }
-                if (!info.katFrekvencija[k]) {
-                  info.katFrekvencija[k] = 0;
-                }
-                info.katFrekvencija[k]++;
-              });
-            }
-          }
-        }
-
-        fullData = newData;
-        locationSet = locSet;
-        locationMap = locMap;
-
-        await saveAllData(fullData);
-        updateSaveStatus(true);
-        populateFilters();
-        setImportDate();
-        updateDataInfo();
-        updateLocationStats();
-        fileStatus.textContent = sourceName ? `✅ ${fullData.length}` : `✅ ${fullData.length}`;
-        importStatus.textContent = `✅ Uvezeno ${fullData.length} artikala`;
-        importStatus.className = 'import-status success';
-
-        const savedLoc = localStorage.getItem('asortimanSelectedLocation');
-        if (savedLoc && locationSet.has(savedLoc)) locationInput.value = savedLoc;
-        else if (locationSet.size === 1) { locationInput.value = Array.from(locationSet)[0];
-          localStorage.setItem('asortimanSelectedLocation', locationInput.value); } else locationInput.value = '';
-
-        searchInput.value = '';
-        hideSuggestions();
-        render();
-        return true;
+        adminDelArt.innerHTML = opts;
+      }
+      function populateDelLocations(k, t = '') {
+        const rows = dataByCustomer.get(k) || [];
+        const locs = [...new Set(rows.map(r => r.lokacija))].sort();
+        const term = t.toLowerCase();
+        let opts = '<option value="">Odaberi lokaciju...</option>';
+        locs.forEach(loc => { const i = locationMap.get(loc); const ks = i && i.katLokacije && i.katLokacije.length ? ` | Kat: ${i.katLokacije.join(', ')}` : ''; const cnt = locationArticleCount.get(loc) || 0; const lbl = `${loc}${ks} (${cnt} art.)`; if (!term || lbl.toLowerCase().includes(term)) opts += `<option value="${loc}">${lbl}</option>`; });
+        adminDelLoc.innerHTML = opts;
       }
 
-      // --- Load from DB ---
+      adminKupacArt.addEventListener('change', function() { const k = this.value; resetArticleForm(); if (!k) return; const rows = dataByCustomer.get(k) || []; adminArtikliList.innerHTML = [...new Set(rows.map(r => r.awtSifra).filter(Boolean))].sort().map(s => `<option value="${s}"></option>`).join(''); populateAdminArticles(k); });
+      adminKupacLoc.addEventListener('change', function() { const k = this.value; resetLocationForm(); if (!k) return; const rows = dataByCustomer.get(k) || []; adminLokacijeList.innerHTML = [...new Set(rows.map(r => r.lokacija))].sort().map(l => `<option value="${l}"></option>`).join(''); populateAdminLocations(k); });
+      adminCopyFromArtSearch.addEventListener('input', function() { const k = adminKupacArt.value; if (k) populateAdminArticles(k, this.value); });
+      adminCopyFromLocSearch.addEventListener('input', function() { const k = adminKupacLoc.value; if (k) populateAdminLocations(k, this.value); });
+
+      adminSifraArt.addEventListener('input', function() {
+        const k = adminKupacArt.value, s = this.value.trim();
+        if (!k || !s) { adminArtiklArt.value = ''; adminEanArt.value = ''; adminVrstaArt.value = ''; adminPodvrstaArt.value = ''; adminNewKatArt.value = ''; adminArticleStatus.textContent = '—'; adminArticleStatus.style.background = 'var(--accent-bg)'; adminArticleStatus.style.color = 'var(--accent)'; return; }
+        const row = (dataByCustomer.get(k) || []).find(r => r.awtSifra === s);
+        if (row) { adminArtiklArt.value = row.artikl || ''; adminEanArt.value = row.ean || ''; adminVrstaArt.value = row.vrsta || ''; adminPodvrstaArt.value = row.podvrsta || ''; adminNewKatArt.value = row.katArt || ''; adminArticleStatus.textContent = `✓ Postojeći: ${s} — ${row.artikl || '(bez naziva)'}`; adminArticleStatus.style.background = '#e8f5e9'; adminArticleStatus.style.color = '#2e7d32'; }
+        else { adminArtiklArt.value = ''; adminEanArt.value = ''; adminVrstaArt.value = ''; adminPodvrstaArt.value = ''; adminNewKatArt.value = ''; adminArticleStatus.textContent = `＋ Novi: ${s}`; adminArticleStatus.style.background = 'var(--accent-bg)'; adminArticleStatus.style.color = 'var(--accent)'; }
+      });
+      adminLokacija.addEventListener('input', function() {
+        const loc = this.value.trim();
+        if (!loc) { adminAdresaLoc.value = ''; adminGradLoc.value = ''; adminNewKatLok.value = ''; adminLocationStatus.textContent = '—'; adminLocationStatus.style.background = 'var(--accent-bg)'; adminLocationStatus.style.color = 'var(--accent)'; return; }
+        const info = locationMap.get(loc);
+        if (info) { adminAdresaLoc.value = info.adresa || ''; adminGradLoc.value = info.grad || ''; adminNewKatLok.value = Array.isArray(info.katLokacije) ? info.katLokacije.join(', ') : (info.katLokacije || ''); adminLocationStatus.textContent = `✓ Postojeća: ${loc}`; adminLocationStatus.style.background = '#e8f5e9'; adminLocationStatus.style.color = '#2e7d32'; }
+        else { adminAdresaLoc.value = ''; adminGradLoc.value = ''; adminNewKatLok.value = ''; adminLocationStatus.textContent = `＋ Nova: ${loc}`; adminLocationStatus.style.background = 'var(--accent-bg)'; adminLocationStatus.style.color = 'var(--accent)'; }
+      });
+
+      saveAdminArticleBtn.addEventListener('click', async () => {
+        try {
+          const k = adminKupacArt.value, s = adminSifraArt.value.trim();
+          const a = adminArtiklArt.value.trim(), e = adminEanArt.value.trim(), v = adminVrstaArt.value.trim(), p = adminPodvrstaArt.value.trim();
+          const nk = adminNewKatArt.value.trim(), cf = adminCopyFromArt.value;
+          if (!k || !s) { alert('Odaberite kupca i unesite šifru.'); return; }
+          const cr = dataByCustomer.get(k) || [];
+          const ex = cr.filter(r => r.awtSifra === s);
+          if (!ex.length) {
+            if (!a && !e) { alert('Unesite ARTIKL ili EAN.'); return; }
+            if (!cf && !nk) { alert('Postavite lokacije za kopiranje ili kategoriju.'); return; }
+            const tg = new Set();
+            if (cf) { const sr = cr.filter(r => r.awtSifra === cf); if (!sr.length) { alert(`Artikl "${cf}" nije pronađen.`); return; } sr.forEach(r => tg.add(r.lokacija)); }
+            if (nk) locationMap.forEach((info, loc) => { if (info.kupac !== k) return; let kl = info.katLokacije || []; if (typeof kl === 'string') kl = kl.split(',').map(x => x.trim()); if (kl.includes(nk)) tg.add(loc); });
+            if (!tg.size) { alert('Nema lokacija.'); return; }
+            await showLoading("Spremam...");
+            const nr = [];
+            tg.forEach(loc => { const li = locationMap.get(loc) || { adresa: '', grad: '', katLokacije: [] }; const kl = Array.isArray(li.katLokacije) ? li.katLokacije.join(', ') : (li.katLokacije || ''); const row = { lokacija: loc, adresa: li.adresa || '', grad: li.grad || '', kupac: k, katLokacije: kl, awtSifra: s, artikl: a, ean: e, vrsta: v, podvrsta: p, katArt: nk }; fullData.push(row); nr.push(row); });
+            await applyChanges({ toAdd: nr, toUpdate: [], toDelete: [] });
+            buildIndexes(); adminModal.classList.remove('active'); hideLoading();
+            alert(`✓ Dodano na ${tg.size} lokacija.`);
+            const f = Array.from(tg)[0]; if (f) { locationInput.value = f; localStorage.setItem('asortimanSelectedLocation', f); }
+            updateDataInfo(); updateSaveStatus(true); render(); return;
+          }
+          ex.forEach(r => { r.artikl = a; r.ean = e; r.vrsta = v; r.podvrsta = p; if (nk !== '') r.katArt = nk; });
+          if (!cf && nk === '') { await showLoading("Ažuriram..."); await applyChanges({ toAdd: [], toUpdate: ex, toDelete: [] }); buildIndexes(); adminModal.classList.remove('active'); hideLoading(); alert('✓ Spremljeno.'); updateDataInfo(); updateSaveStatus(true); render(); return; }
+          await showLoading("Sinkroniziram...");
+          let tg; let kls = new Map();
+          if (cf) { const sr = cr.filter(r => r.awtSifra === cf); tg = new Set(sr.map(r => r.lokacija)); sr.forEach(r => kls.set(r.lokacija, r.katLokacije)); }
+          else { tg = new Set(); locationMap.forEach((info, loc) => { if (info.kupac !== k) return; let kl = info.katLokacije || []; if (typeof kl === 'string') kl = kl.split(',').map(x => x.trim()); if (kl.includes(nk)) tg.add(loc); }); if (!tg.size) { alert('Nema lokacija s tom kategorijom.'); hideLoading(); return; } }
+          const keep = [], del = [], bL = new Map();
+          ex.forEach(r => { bL.set(r.lokacija, r); if (tg.has(r.lokacija)) keep.push(r); else del.push(r.id); });
+          const tpl = ex[0]; const adds = [];
+          tg.forEach(loc => { if (!bL.has(loc)) { const li = locationMap.get(loc) || { adresa: '', grad: '', katLokacije: [] }; let kl = kls.has(loc) ? kls.get(loc) : (Array.isArray(li.katLokacije) ? li.katLokacije.join(', ') : (li.katLokacije || nk)); adds.push({ lokacija: loc, adresa: li.adresa || '', grad: li.grad || '', kupac: k, katLokacije: kl, awtSifra: s, artikl: tpl.artikl, ean: tpl.ean, vrsta: tpl.vrsta, podvrsta: tpl.podvrsta, katArt: nk }); } });
+          const dS = new Set(del);
+          fullData = fullData.filter(r => !dS.has(r.id));
+          adds.forEach(r => fullData.push(r));
+          await applyChanges({ toAdd: adds, toUpdate: keep, toDelete: del });
+          buildIndexes(); adminModal.classList.remove('active'); hideLoading();
+          alert(`✓ Sinkronizirano. +${adds.length} −${del.length} ~${keep.length}`);
+          updateDataInfo(); updateSaveStatus(true); render();
+        } catch (err) { hideLoading(); alert('❌ ' + err.message); console.error(err); }
+      });
+
+      saveAdminLocationBtn.addEventListener('click', async () => {
+        try {
+          const k = adminKupacLoc.value, loc = adminLokacija.value.trim();
+          const adr = adminAdresaLoc.value.trim(), gr = adminGradLoc.value.trim(), nkl = adminNewKatLok.value.trim(), cfl = adminCopyFromLoc.value;
+          if (!k || !loc) { alert('Odaberite kupca i lokaciju.'); return; }
+          const ex = dataByLocation.get(loc) || [];
+          if (!ex.length) {
+            if (!cfl && !nkl) { alert('Postavite lokaciju za kopiranje ili kategoriju.'); return; }
+            let src = [];
+            if (cfl) { src = (dataByLocation.get(cfl) || []).filter(r => r.kupac === k); if (!src.length) src = dataByLocation.get(cfl) || []; if (!src.length) { alert(`Lokacija "${cfl}" nije pronađena.`); return; } }
+            else { const cr = dataByCustomer.get(k) || []; const m = new Map(); cr.forEach(r => { if (r.katArt === nkl && !m.has(r.awtSifra)) m.set(r.awtSifra, r); }); src = Array.from(m.values()); if (!src.length) { alert(`Nema artikala s kategorijom "${nkl}".`); return; } }
+            await showLoading("Kreiram...");
+            const nr = src.map(s => ({ lokacija: loc, adresa: adr || s.adresa || '', grad: gr || s.grad || '', kupac: k, katLokacije: nkl || s.katLokacije || '', awtSifra: s.awtSifra, artikl: s.artikl, ean: s.ean, vrsta: s.vrsta, podvrsta: s.podvrsta, katArt: s.katArt }));
+            nr.forEach(r => fullData.push(r));
+            await applyChanges({ toAdd: nr, toUpdate: [], toDelete: [] });
+            buildIndexes();
+            alert(`✓ Nova lokacija "${loc}" s ${src.length} artikala.`);
+            locationInput.value = loc; localStorage.setItem('asortimanSelectedLocation', loc);
+            adminModal.classList.remove('active'); hideLoading();
+            updateDataInfo(); updateSaveStatus(true); render(); return;
+          }
+          ex.forEach(r => { r.adresa = adr; r.grad = gr; if (nkl !== '') r.katLokacije = nkl; });
+          if (!cfl && nkl === '') { await showLoading("Ažuriram..."); await applyChanges({ toAdd: [], toUpdate: ex, toDelete: [] }); buildIndexes(); adminModal.classList.remove('active'); hideLoading(); alert('✓ Ažurirano.'); updateDataInfo(); updateSaveStatus(true); render(); return; }
+          await showLoading("Sinkroniziram...");
+          let tg;
+          if (cfl) { const sr = (dataByLocation.get(cfl) || []).filter(r => r.kupac === k); if (!sr.length) { alert('Izvorna lokacija nema artikala.'); hideLoading(); return; } tg = new Map(); sr.forEach(r => { if (!tg.has(r.awtSifra)) tg.set(r.awtSifra, r); }); }
+          else { tg = new Map(); const cr = dataByCustomer.get(k) || []; cr.forEach(r => { if (r.katArt === nkl && !tg.has(r.awtSifra)) tg.set(r.awtSifra, r); }); }
+          const keep = [], del = [], bS = new Map();
+          ex.forEach(r => { bS.set(r.awtSifra, r); if (tg.has(r.awtSifra)) keep.push(r); else del.push(r.id); });
+          const li = locationMap.get(loc) || { adresa: '', grad: '' };
+          const adds = [];
+          tg.forEach((tpl, s) => { if (!bS.has(s)) adds.push({ lokacija: loc, adresa: adr || li.adresa || '', grad: gr || li.grad || '', kupac: k, katLokacije: nkl || tpl.katLokacije || '', awtSifra: s, artikl: tpl.artikl, ean: tpl.ean, vrsta: tpl.vrsta, podvrsta: tpl.podvrsta, katArt: tpl.katArt }); });
+          const dS = new Set(del);
+          fullData = fullData.filter(r => !dS.has(r.id));
+          adds.forEach(r => fullData.push(r));
+          await applyChanges({ toAdd: adds, toUpdate: keep, toDelete: del });
+          buildIndexes(); adminModal.classList.remove('active'); hideLoading();
+          alert(`✓ Sinkronizirano. +${adds.length} −${del.length} ~${keep.length}`);
+          updateDataInfo(); updateSaveStatus(true); render();
+        } catch (err) { hideLoading(); alert('❌ ' + err.message); console.error(err); }
+      });
+
+      adminKupacDelArt.addEventListener('change', function() { const k = this.value; adminDelArtSearch.value = ''; adminDelArtInfo.style.display = 'none'; if (!k) { adminDelArt.innerHTML = '<option value="">Odaberi artikl...</option>'; return; } populateDelArticles(k); });
+      adminDelArtSearch.addEventListener('input', function() { const k = adminKupacDelArt.value; if (k) populateDelArticles(k, this.value); });
+      adminDelArt.addEventListener('change', function() {
+        const k = adminKupacDelArt.value, s = this.value;
+        if (!k || !s) { adminDelArtInfo.style.display = 'none'; return; }
+        const rows = (dataByCustomer.get(k) || []).filter(r => r.awtSifra === s);
+        const locs = new Set(rows.map(r => r.lokacija));
+        adminDelArtInfo.textContent = `⚠️ ${rows[0]?.artikl || s} — ${rows.length} zapisa na ${locs.size} lokacija. Brisanjem se uklanja potpuno iz asortimana kupca "${k}".`;
+        adminDelArtInfo.style.display = 'block';
+      });
+      deleteAdminArticleBtn.addEventListener('click', async () => {
+        const k = adminKupacDelArt.value, s = adminDelArt.value;
+        if (!k || !s) { alert('Odaberite kupca i artikl.'); return; }
+        const rows = (dataByCustomer.get(k) || []).filter(r => r.awtSifra === s);
+        if (!rows.length) { alert('Nema zapisa.'); return; }
+        const locs = new Set(rows.map(r => r.lokacija));
+        if (!confirm(`⚠️ UKLONITI ARTIKL POTPUNO?\n\n${s} - ${rows[0]?.artikl || '(bez naziva)'}\nKupac: ${k}\n\nBriše ${rows.length} zapisa na ${locs.size} lokacija.\n\nNe može se poništiti!`)) return;
+        try {
+          await showLoading("Brišem...");
+          const ids = rows.map(r => r.id).filter(id => id != null);
+          const iS = new Set(ids);
+          fullData = fullData.filter(r => !iS.has(r.id));
+          await applyChanges({ toAdd: [], toUpdate: [], toDelete: ids });
+          buildIndexes(); adminModal.classList.remove('active'); hideLoading();
+          alert(`✓ Artikl "${s}" uklonjen (${ids.length} zapisa).`);
+          updateDataInfo(); updateSaveStatus(true); render();
+        } catch (err) { hideLoading(); alert('❌ ' + err.message); }
+      });
+
+      adminKupacDelLoc.addEventListener('change', function() { const k = this.value; adminDelLocSearch.value = ''; adminDelLocInfo.style.display = 'none'; if (!k) { adminDelLoc.innerHTML = '<option value="">Odaberi lokaciju...</option>'; return; } populateDelLocations(k); });
+      adminDelLocSearch.addEventListener('input', function() { const k = adminKupacDelLoc.value; if (k) populateDelLocations(k, this.value); });
+      adminDelLoc.addEventListener('change', function() {
+        const k = adminKupacDelLoc.value, loc = this.value;
+        if (!k || !loc) { adminDelLocInfo.style.display = 'none'; return; }
+        const rows = (dataByLocation.get(loc) || []).filter(r => r.kupac === k);
+        adminDelLocInfo.textContent = `⚠️ Lokacija: ${loc} — ${rows.length} artikala. Brisanjem se uklanja cijela lokacija iz asortimana kupca "${k}".`;
+        adminDelLocInfo.style.display = 'block';
+      });
+      deleteAdminLocationBtn.addEventListener('click', async () => {
+        const k = adminKupacDelLoc.value, loc = adminDelLoc.value;
+        if (!k || !loc) { alert('Odaberite kupca i lokaciju.'); return; }
+        const rows = (dataByLocation.get(loc) || []).filter(r => r.kupac === k);
+        if (!rows.length) { alert('Nema zapisa.'); return; }
+        if (!confirm(`⚠️ UKLONITI LOKACIJU POTPUNO?\n\n${loc}\nKupac: ${k}\n\nBriše ${rows.length} artikala.\n\nNe može se poništiti!`)) return;
+        try {
+          await showLoading("Brišem...");
+          const ids = rows.map(r => r.id).filter(id => id != null);
+          const iS = new Set(ids);
+          fullData = fullData.filter(r => !iS.has(r.id));
+          await applyChanges({ toAdd: [], toUpdate: [], toDelete: ids });
+          buildIndexes();
+          if (locationInput.value.trim() === loc) { locationInput.value = ''; localStorage.removeItem('asortimanSelectedLocation'); }
+          adminModal.classList.remove('active'); hideLoading();
+          alert(`✓ Lokacija "${loc}" uklonjena (${ids.length} zapisa).`);
+          updateDataInfo(); updateSaveStatus(true); render();
+        } catch (err) { hideLoading(); alert('❌ ' + err.message); }
+      });
+
+      async function processExcelData(workbook) {
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+        if (!json || !json.length) { importStatus.textContent = '❌ Excel je prazan'; importStatus.className = 'import-status error'; return false; }
+        const headers = Object.keys(json[0]);
+        const fk = (patterns) => { for (const p of patterns) { const f = headers.find(h => h.trim().toUpperCase() === p.toUpperCase()); if (f) return f; const pt = headers.find(h => h.trim().toUpperCase().includes(p.toUpperCase())); if (pt) return pt; } return null; };
+        const kLok = fk(['LOKACIJA']), kAdr = fk(['ADRESA']), kGr = fk(['GRAD']), kKup = fk(['KUPAC']);
+        const kKL = fk(['KAT.', 'KAT', 'KATEGORIJA', 'KAT LOKACIJE']), kKA = fk(['KAT.ART', 'KAT ART', 'KATART', 'KAT ARTIKL']);
+        const kS = fk(['AWT ŠIFRA', 'AWT SIFRA', 'ŠIFRA', 'SIFRA']), kA = fk(['ARTIKL', 'NAZIV', 'OPIS']);
+        const kE = fk(['EAN', 'BARCODE', 'BAR KOD']), kV = fk(['VRSTA', 'KATEGORIJA']), kP = fk(['PODVRSTA', 'SUBKATEGORIJA']);
+        if (!kLok || !kAdr || !kGr || !kS || !kA || !kE) { importStatus.textContent = '❌ Nedostaju stupci'; importStatus.className = 'import-status error'; return false; }
+        const nd = [];
+        for (const row of json) {
+          const l = normalizeStr(row[kLok]); if (!l) continue;
+          const s = normalizeStr(row[kS]), a = normalizeStr(row[kA]), e = normalizeStr(row[kE]);
+          if (!s && !a && !e) continue;
+          nd.push({ lokacija: l, adresa: normalizeStr(row[kAdr]), grad: normalizeStr(row[kGr]), kupac: kKup ? normalizeStr(row[kKup]) : '', katLokacije: kKL ? normalizeStr(row[kKL]) : '', awtSifra: s, artikl: a, ean: e, vrsta: kV ? normalizeStr(row[kV]) : '', podvrsta: kP ? normalizeStr(row[kP]) : '', katArt: kKA ? normalizeStr(row[kKA]) : '' });
+        }
+        if (!nd.length) { importStatus.textContent = '❌ Nema podataka'; importStatus.className = 'import-status error'; return false; }
+        await showLoading("Spremam...");
+        fullData = nd; await replaceAllData(fullData); buildIndexes(); hideLoading(); setImportDate();
+        fileStatus.textContent = `✅ ${fullData.length}`;
+        importStatus.textContent = `✅ Uvezeno ${fullData.length}`; importStatus.className = 'import-status success';
+        const sl = localStorage.getItem('asortimanSelectedLocation');
+        if (sl && locationSet.has(sl)) locationInput.value = sl;
+        else if (locationSet.size === 1) locationInput.value = Array.from(locationSet)[0];
+        else locationInput.value = '';
+        searchInput.value = ''; hideSuggestions(); render(); return true;
+      }
+
       async function loadFromDB() {
         try {
+          await showLoading("Učitavam...");
           const data = await loadAllData();
-          if (!data || !data.length) return false;
-          fullData = data;
-          locationSet = new Set();
-          locationMap = new Map();
-
-          const tempMap = new Map();
-          for (const row of fullData) {
-            locationSet.add(row.lokacija);
-            if (!tempMap.has(row.lokacija)) {
-              tempMap.set(row.lokacija, {
-                adresa: row.adresa || '',
-                grad: row.grad || '',
-                kupac: row.kupac || '',
-                katLokacije: [],
-                katFrekvencija: {}
-              });
-            }
-            if (row.katLokacije) {
-              let katValues = [];
-              if (typeof row.katLokacije === 'string') {
-                katValues = row.katLokacije.split(',').map(s => s.trim()).filter(s => s);
-              } else if (Array.isArray(row.katLokacije)) {
-                katValues = row.katLokacije;
-              }
-              const info = tempMap.get(row.lokacija);
-              katValues.forEach(k => {
-                if (!info.katLokacije.includes(k)) {
-                  info.katLokacije.push(k);
-                }
-                if (!info.katFrekvencija[k]) {
-                  info.katFrekvencija[k] = 0;
-                }
-                info.katFrekvencija[k]++;
-              });
-            }
-          }
-
-          for (const [key, value] of tempMap) {
-            locationMap.set(key, value);
-          }
-
-          populateFilters();
-          updateDataInfo();
-          updateLocationStats();
-          updateSaveStatus(true);
+          if (!data || !data.length) { hideLoading(); return false; }
+          fullData = data; buildIndexes(); hideLoading();
           fileStatus.textContent = `📂 ${fullData.length}`;
-          const savedLoc = localStorage.getItem('asortimanSelectedLocation');
-          if (savedLoc && locationSet.has(savedLoc)) locationInput.value = savedLoc;
-          else if (locationSet.size === 1) { locationInput.value = Array.from(locationSet)[0];
-            localStorage.setItem('asortimanSelectedLocation', locationInput.value); }
-          render();
-          return true;
-        } catch (err) {
-          console.error('loadFromDB error:', err);
-          return false;
-        }
+          const sl = localStorage.getItem('asortimanSelectedLocation');
+          if (sl && locationSet.has(sl)) locationInput.value = sl;
+          else if (locationSet.size === 1) locationInput.value = Array.from(locationSet)[0];
+          render(); return true;
+        } catch (e) { hideLoading(); return false; }
       }
 
-      // --- GitHub import ---
       async function importFromGithub() {
-        const GITHUB_USERNAME = 'zoranbjelajac1-debug';
-        const GITHUB_REPO = 'PODACI_IMPORT';
-        const GITHUB_BRANCH = 'main';
-        const EXCEL_FILE = 'ASORTIMAN ZA IMPORT.xlsx';
-
-        importStatus.textContent = '⏳ Preuzimanje ...';
-        importStatus.className = 'import-status loading';
-
+        const U = 'zoranbjelajac1-debug', R = 'PODACI_IMPORT', B = 'main', F = 'ASORTIMAN ZA IMPORT.xlsx';
+        importStatus.textContent = '⏳ Preuzimanje...'; importStatus.className = 'import-status loading';
         try {
-          const RAW_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_REPO}/${GITHUB_BRANCH}/${EXCEL_FILE}`;
-          
-          console.log('Dohvaćam:', RAW_URL);
-          
-          const response = await fetch(RAW_URL);
-          
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-          }
-          
-          const arrayBuffer = await response.arrayBuffer();
-          
-          if (arrayBuffer.byteLength === 0) {
-            throw new Error('Datoteka je prazna');
-          }
-          
-          console.log('Veličina datoteke:', arrayBuffer.byteLength, 'bytes');
-          
-          const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-          
-          if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
-            throw new Error('Excel datoteka nema listova');
-          }
-          
-          await processExcelData(workbook, 'github');
-          
-        } catch (err) {
-          console.error('GitHub import error:', err);
-          
-          try {
-            importStatus.textContent = '⏳ Pokušavam GitHub API...';
-            
-            const API_URL = `https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/${EXCEL_FILE}`;
-            
-            const response = await fetch(API_URL);
-            
-            if (!response.ok) {
-              throw new Error(`API HTTP ${response.status}`);
-            }
-            
-            const data = await response.json();
-            
-            const base64Content = data.content;
-            const cleanBase64 = base64Content.replace(/\n/g, '');
-            const binaryString = atob(cleanBase64);
-            
-            const bytes = new Uint8Array(binaryString.length);
-            for (let i = 0; i < binaryString.length; i++) {
-              bytes[i] = binaryString.charCodeAt(i);
-            }
-            
-            if (bytes.length === 0) {
-              throw new Error('Dekodirana datoteka je prazna');
-            }
-            
-            const workbook = XLSX.read(bytes, { type: 'array' });
-            await processExcelData(workbook, 'github-api');
-            
-          } catch (apiErr) {
-            console.error('GitHub API error:', apiErr);
-            
-            importStatus.textContent = `❌ Greška: ${apiErr.message}. Molimo ručno učitajte datoteku.`;
-            importStatus.className = 'import-status error';
-            
-            fileInput.click();
-          }
-        }
+          const r = await fetch(`https://raw.githubusercontent.com/${U}/${R}/${B}/${F}`);
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const wb = XLSX.read(await r.arrayBuffer(), { type: 'array' });
+          await processExcelData(wb);
+        } catch (err) { importStatus.textContent = `❌ ${err.message}`; importStatus.className = 'import-status error'; fileInput.click(); }
       }
-
-      // --- Event listeners ---
-      
       githubImportBtn.addEventListener('click', importFromGithub);
-
       fileInput.addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        importStatus.textContent = '⏳ Učitavanje...';
-        importStatus.className = 'import-status loading';
-        const reader = new FileReader();
-        reader.onload = async function(ev) {
-          try {
-            const data = new Uint8Array(ev.target.result);
-            const workbook = XLSX.read(data, { type: 'array' });
-            await processExcelData(workbook, file.name);
-            fileStatus.textContent = `📄 ${file.name}`;
-          } catch (err) {
-            console.error('Import error:', err);
-            importStatus.textContent = `❌ Greška: ${err.message}`;
-            importStatus.className = 'import-status error';
-          }
-        };
-        reader.readAsArrayBuffer(file);
-        fileInput.value = '';
+        const file = e.target.files[0]; if (!file) return;
+        importStatus.textContent = '⏳ Učitavanje...'; importStatus.className = 'import-status loading';
+        const rd = new FileReader();
+        rd.onload = async (ev) => { try { const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' }); await processExcelData(wb); fileStatus.textContent = `📄 ${file.name}`; } catch (err) { importStatus.textContent = `❌ ${err.message}`; importStatus.className = 'import-status error'; } };
+        rd.readAsArrayBuffer(file); fileInput.value = '';
       });
-
       backupBtn.addEventListener('click', async () => {
-        try {
-          const data = await loadAllData();
-          if (!data.length) { alert('Nema podataka za backup.'); return; }
-          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `asortiman_${new Date().toISOString().slice(0,10)}.json`;
-          a.click();
-          URL.revokeObjectURL(url);
-        } catch (err) {
-          alert('Greška pri backup-u: ' + err.message);
-        }
+        try { await showLoading("Pripremam backup..."); const data = await loadAllData(); if (!data.length) { hideLoading(); alert('Nema podataka.'); return; } const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `asortiman_${new Date().toISOString().slice(0,10)}.json`; a.click(); hideLoading(); } catch (err) { hideLoading(); alert('Greška: ' + err.message); }
       });
-
       restoreBtn.addEventListener('click', () => restoreInput.click());
       restoreInput.addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        importStatus.textContent = '⏳ Restore...';
-        importStatus.className = 'import-status loading';
-        const text = await file.text();
-        try {
-          const data = JSON.parse(text);
-          if (!Array.isArray(data) || !data.length) {
-            importStatus.textContent = '❌ Neispravan JSON';
-            importStatus.className = 'import-status error';
-            return;
-          }
-          fullData = data;
-          locationSet = new Set();
-          locationMap = new Map();
-
-          const tempMap = new Map();
-          for (const row of fullData) {
-            locationSet.add(row.lokacija);
-            if (!tempMap.has(row.lokacija)) {
-              tempMap.set(row.lokacija, {
-                adresa: row.adresa || '',
-                grad: row.grad || '',
-                kupac: row.kupac || '',
-                katLokacije: [],
-                katFrekvencija: {}
-              });
-            }
-            if (row.katLokacije) {
-              let katValues = [];
-              if (typeof row.katLokacije === 'string') {
-                katValues = row.katLokacije.split(',').map(s => s.trim()).filter(s => s);
-              } else if (Array.isArray(row.katLokacije)) {
-                katValues = row.katLokacije;
-              }
-              const info = tempMap.get(row.lokacija);
-              katValues.forEach(k => {
-                if (!info.katLokacije.includes(k)) {
-                  info.katLokacije.push(k);
-                }
-                if (!info.katFrekvencija[k]) {
-                  info.katFrekvencija[k] = 0;
-                }
-                info.katFrekvencija[k]++;
-              });
-            }
-          }
-
-          for (const [key, value] of tempMap) {
-            locationMap.set(key, value);
-          }
-
-          await saveAllData(fullData);
-          populateFilters();
-          updateDataInfo();
-          updateLocationStats();
-          updateSaveStatus(true);
-          setImportDate();
-          fileStatus.textContent = `📂 ${fullData.length} (restore)`;
-          importStatus.textContent = `✅ Restore uspješan (${fullData.length} artikala)`;
-          importStatus.className = 'import-status success';
-          const savedLoc = localStorage.getItem('asortimanSelectedLocation');
-          if (savedLoc && locationSet.has(savedLoc)) locationInput.value = savedLoc;
-          else if (locationSet.size === 1) { locationInput.value = Array.from(locationSet)[0];
-            localStorage.setItem('asortimanSelectedLocation', locationInput.value); }
-          render();
-        } catch (err) {
-          importStatus.textContent = `❌ Greška: ${err.message}`;
-          importStatus.className = 'import-status error';
-        }
+        const file = e.target.files[0]; if (!file) return;
+        try { const data = JSON.parse(await file.text()); if (!Array.isArray(data) || !data.length) { alert('❌ Neispravan JSON'); return; } await showLoading("Vraćam..."); fullData = data; await replaceAllData(fullData); buildIndexes(); hideLoading(); setImportDate(); fileStatus.textContent = `📂 ${fullData.length} (restore)`; render(); } catch (err) { hideLoading(); alert(`❌ ${err.message}`); }
         restoreInput.value = '';
       });
-
       clearDataBtn.addEventListener('click', async () => {
         if (!fullData.length) return;
-        if (!confirm('Obrisati sve podatke?')) return;
-        try {
-          await clearAllDataDB();
-          fullData = [];
-          locationSet.clear();
-          locationMap.clear();
-          localStorage.removeItem('asortimanSelectedLocation');
-          locationInput.value = '';
-          searchInput.value = '';
-          hideSuggestions();
-          populateFilters();
-          updateDataInfo();
-          updateLocationStats();
-          updateSaveStatus(false);
-          clearImportDate();
-          fileStatus.textContent = '-';
-          importStatus.textContent = '🗑️ Podaci obrisani';
-          importStatus.className = 'import-status';
-          render();
-        } catch (err) {
-          alert('Greška pri brisanju: ' + err.message);
-        }
+        const ok = confirm(`Obrisati SVE podatke?\n\n${fullData.length} zapisa.\n\nNE MOŽE se poništiti!`);
+        if (!ok) { if (confirm('Backup prije brisanja?\n\nOK = backup, Cancel = odustani')) { try { const data = await loadAllData(); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `asortiman_BACKUP_${new Date().toISOString().slice(0,10)}.json`; a.click(); alert('✓ Backup skinut.'); } catch (err) { alert('Greška: ' + err.message); } } return; }
+        try { await showLoading("Brišem..."); await clearAllDataDB(); fullData = []; buildIndexes(); localStorage.removeItem('asortimanSelectedLocation'); locationInput.value = ''; searchInput.value = ''; hideSuggestions(); populateFiltersForLocation(''); localStorage.removeItem('asortimanImportDate'); importDate = null; updateDataInfo(); updateSaveStatus(false); fileStatus.textContent = '-'; importStatus.textContent = '🗑️ Obrisano'; hideLoading(); render(); } catch (err) { hideLoading(); alert('Greška: ' + err.message); }
       });
-
-      // --- Filter inputs ---
-      const debouncedRender = () => {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(render, 300);
-      };
-
-      filterVrsta.addEventListener('change', () => { updatePodvrstaFilter();
-        render(); });
-      filterPodvrsta.addEventListener('change', render);
-      searchInput.addEventListener('input', debouncedRender);
-
-      resetBtn.addEventListener('click', () => {
-        filterVrsta.value = '';
-        filterPodvrsta.value = '';
-        searchInput.value = '';
-        updatePodvrstaFilter();
-        render();
-      });
-
-      document.addEventListener('click', function(e) {
-        if (!e.target.closest('.loc-selector')) {
-          hideSuggestions();
-        }
-      });
-
-      // --- Init ---
-      loadFromDB().then(() => {
-        if (importDate) {
-          updateDataInfo();
-        }
-      });
-
-      // --- Service Worker ---
-      if ('serviceWorker' in navigator) {
-        const swCode = `const CACHE="asortiman-v3"; const FILES=["./"]; self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))); self.addEventListener("fetch",e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
-        const blob = new Blob([swCode], { type: 'text/javascript' });
-        const url = URL.createObjectURL(blob);
-        navigator.serviceWorker.register(url).catch(() => {});
-      }
-
+      loadFromDB().then(() => { if (importDate) updateDataInfo(); });
     })();
   </script>
 </body>
